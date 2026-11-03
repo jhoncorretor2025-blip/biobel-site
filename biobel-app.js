@@ -12843,9 +12843,14 @@ function getGoogleUrl(){
  try{ salvo=localStorage.getItem('biobel_google_sheet_url')||''; }catch(e){}
  // Migração única de uma planilha padrão antiga. Nunca sobrescrevemos uma escolha válida
  // do usuário (inclusive Setembro/2026), porque ela é uma fonte oficial secundária.
- if(salvo==='https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing'){
-  salvo='';
-  try{ localStorage.setItem('biobel_google_sheet_url',DEFAULT_GOOGLE_URL); }catch(e){}
+ const planilhaPrincipalNova='https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing';
+ const planilhasPadraoAntigas=[
+  'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing',
+  'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing'
+ ];
+ if(planilhasPadraoAntigas.includes(salvo)){
+  salvo=planilhaPrincipalNova;
+  try{ localStorage.setItem('biobel_google_sheet_url',planilhaPrincipalNova); }catch(e){}
  }
  return salvo || document.getElementById('googleSheetUrl')?.value || DEFAULT_GOOGLE_URL;
 }
