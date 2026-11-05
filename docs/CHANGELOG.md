@@ -1,3 +1,9 @@
+## v12.04 — 05/11/2026
+- ⭐ Adicionada a área **Meus favoritos** na Visão Geral, com acesso rápido às tarefas da gerência e ao Controle da Meta.
+- ⚙️ A gerente pode personalizar até seis atalhos, escolhendo páginas e recursos mais utilizados.
+- 💾 A lista fica salva neste navegador e pode ser alterada a qualquer momento.
+- ♻️ Atualizados a versão do sistema e o cache offline para v12.04.
+
 ## v12.03 — 05/11/2026
 - 📊 Novembro/2026 passa a ser a planilha principal padrão do painel Biobel.
 - 🗂️ Outubro, setembro e agosto continuam cadastrados como fontes secundárias para consulta e comparação.

@@ -144,9 +144,45 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
 -->
 <main id="dashboardTab" class="max-w-7xl mx-auto p-4 md:p-6 space-y-4" role="tabpanel" aria-labelledby="tabDashboard">
   <div class="biobel-dashboard-heading no-print" aria-label="Cabeçalho da Visão Geral">
-   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v11.94</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
+   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v12.04</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
    <div class="biobel-dashboard-heading-weather" aria-label="Clima de hoje e previsão de amanhã"><span style="font-size:10px;color:#71849d;font-weight:800;">🌦️ Clima</span><span id="indicadorClimaTopo" style="display:none;"></span></div>
   </div>
+
+  <style>
+   #biobelFavoritos{background:linear-gradient(135deg,rgba(14,169,122,.08),rgba(11,23,40,.96));border:1px solid rgba(39,215,160,.22);border-radius:16px;padding:15px;margin:0 0 12px}
+   #biobelFavoritos .biobel-fav-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
+   #biobelFavoritos .biobel-fav-link{display:flex;align-items:center;gap:11px;min-height:74px;padding:12px 13px;border:1px solid #263850;border-radius:13px;background:#0b1728;color:#dce5f2;text-decoration:none;transition:border-color .16s,transform .16s,background .16s}
+   #biobelFavoritos .biobel-fav-link:hover{border-color:#27d7a0;background:#0e2030;transform:translateY(-1px)}
+   #biobelFavoritos .biobel-fav-icon{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:rgba(39,215,160,.11);font-size:20px}
+   #biobelFavoritos .biobel-fav-name{display:block;font-size:13px;font-weight:900;line-height:1.25}
+   #biobelFavoritos .biobel-fav-desc{display:block;margin-top:4px;color:#93a3ba;font-size:10.5px;line-height:1.35}
+   #biobelFavoritos .biobel-fav-editor[hidden]{display:none!important}
+   #biobelFavoritos .biobel-fav-option{display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid #263850;border-radius:10px;background:#0b1728;font-size:12px;color:#dce5f2}
+   #biobelFavoritos .biobel-fav-option input{width:17px;height:17px;accent-color:#0ea97a}
+   @media(max-width:560px){#biobelFavoritos{padding:12px}#biobelFavoritos .biobel-fav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#biobelFavoritos .biobel-fav-link{min-height:84px;padding:10px;gap:8px}#biobelFavoritos .biobel-fav-icon{flex-basis:34px;width:34px;height:34px;font-size:17px}}
+  </style>
+  <section id="biobelFavoritos" class="no-print" aria-label="Meus favoritos">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+    <div>
+     <div style="font-size:14px;font-weight:900;color:#dce5f2;">⭐ Meus favoritos</div>
+     <div style="font-size:11px;color:#93a3ba;margin-top:3px;">Acesso rápido aos recursos que você mais usa.</div>
+    </div>
+    <button id="biobelFavoritosEditar" type="button" aria-expanded="false" aria-controls="biobelFavoritosEditor" style="border:1px solid rgba(39,215,160,.3);background:rgba(39,215,160,.08);color:#8af0ca;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;">⚙️ Personalizar</button>
+   </div>
+   <div id="biobelFavoritosGrid" class="biobel-fav-grid" aria-live="polite"></div>
+   <div id="biobelFavoritosEditor" class="biobel-fav-editor" hidden style="margin-top:13px;padding:13px;border:1px solid #263850;border-radius:12px;background:rgba(5,14,25,.68);">
+    <div style="font-size:12px;font-weight:900;color:#dce5f2;margin-bottom:4px;">Escolha seus atalhos</div>
+    <div style="font-size:10.5px;color:#93a3ba;margin-bottom:10px;">Marque até 6 páginas ou recursos. Tarefas da Gerência e Controle da Meta já vêm selecionados.</div>
+    <div id="biobelFavoritosOpcoes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;"></div>
+    <div id="biobelFavoritosStatus" role="status" style="font-size:11px;color:#fbbf24;margin-top:9px;min-height:15px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
+     <button id="biobelFavoritosCancelar" type="button" style="border:1px solid #34465d;background:#132238;color:#cbd5e1;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;">Cancelar</button>
+     <button id="biobelFavoritosSalvar" type="button" style="border:1px solid #0ea97a;background:#0ea97a;color:#04241a;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:900;">💾 Salvar favoritos</button>
+    </div>
+   </div>
+   <div style="font-size:9.5px;color:#71849d;margin-top:9px;">Seus atalhos ficam salvos neste navegador.</div>
+  </section>
+
   <div class="biobel-dashboard-compact no-print">
    <section class="biobel-kpi-grid" aria-label="Indicadores principais" aria-busy="true">
     <article class="biobel-kpi kpi-carregando"><div class="kpi-label">🎯 Meta do mês</div><div id="kpiMetaValor" class="kpi-value kpi-accent">R$ 0,00</div><div id="kpiMetaSub" class="kpi-sub">de R$ 0,00 · 0%</div><div id="kpiMetaBarra" class="biobel-meta-barra" role="progressbar" aria-label="Progresso da meta do mês" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div id="kpiMetaExtra" class="kpi-sub">Calculando necessidade diária...</div></article>
@@ -466,6 +502,79 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
   O painel avançado “Resumo / Vendas Diárias × Meta / Vendas por período / Resumo Geral”
   não é utilizado na rotina da Biobel e não deve ser reintroduzido nesta tela inicial.
 -->
+
+
+<script id="biobelFavoritosV124">
+(function(){
+ 'use strict';
+ const KEY='biobel_favoritos_atalhos_v1';
+ const DEFAULTS=['tarefas','meta'];
+ const ITEMS=[
+  {id:'tarefas',nome:'Tarefas da Gerência',descricao:'Abrir a lista de tarefas da gerente',icone:'✅',url:'equipe.html#listaAtividadesGerencia'},
+  {id:'meta',nome:'Controle da Meta',descricao:'Acompanhar o ritmo e a meta de vendas',icone:'🎯',url:'#biobelMetaInteligente'},
+  {id:'proxima',nome:'Próxima tarefa do dia',descricao:'Ver o que precisa ser feito agora',icone:'🧭',url:'#biobelProdutividadeHoje'},
+  {id:'caixa',nome:'Fechamento de Caixa',descricao:'Conferir e fechar o caixa do dia',icone:'💰',url:'operacao.html'},
+  {id:'equipe',nome:'Equipe e Folha de Ponto',descricao:'Consultar a rotina e os registros da equipe',icone:'👥',url:'equipe.html'},
+  {id:'analises',nome:'Análises de Vendas',descricao:'Consultar resultados e histórico',icone:'📊',url:'analises.html'},
+  {id:'campanhas',nome:'Vendas e Campanhas',descricao:'Acessar campanhas e ações de venda',icone:'📣',url:'vendas.html'},
+  {id:'alertas',nome:'Alertas',descricao:'Ver avisos e pontos de atenção',icone:'🚨',url:'alertas.html'},
+  {id:'calendario',nome:'Calendário de Postagens',descricao:'Planejar as publicações da loja',icone:'🗓️',url:'calendario-postagens.html'},
+  {id:'adm',nome:'Administração',descricao:'Acessar as ferramentas administrativas',icone:'⚙️',url:'administracao.html'}
+ ];
+ const $=id=>document.getElementById(id);
+ const grid=$('biobelFavoritosGrid'),editor=$('biobelFavoritosEditor');
+ const options=$('biobelFavoritosOpcoes'),editBtn=$('biobelFavoritosEditar');
+ const status=$('biobelFavoritosStatus');
+ if(!grid||!editor||!options||!editBtn)return;
+ function carregar(){
+  try{
+   const raw=localStorage.getItem(KEY);
+   if(raw===null)return DEFAULTS.slice();
+   const parsed=JSON.parse(raw);
+   if(!Array.isArray(parsed))return DEFAULTS.slice();
+   return [...new Set(parsed.filter(id=>ITEMS.some(item=>item.id===id)))].slice(0,6);
+  }catch(e){console.warn('Favoritos Biobel: não foi possível ler a lista.',e);return DEFAULTS.slice();}
+ }
+ let favoritos=carregar();
+ function render(){
+  if(!favoritos.length){
+   grid.innerHTML='<div style="grid-column:1/-1;border:1px dashed #34465d;border-radius:12px;padding:16px;color:#93a3ba;font-size:12px;text-align:center;">Você ainda não escolheu favoritos. Clique em <strong>Personalizar</strong> para adicionar seus atalhos.</div>';
+   return;
+  }
+  grid.innerHTML=favoritos.map(id=>{
+   const item=ITEMS.find(x=>x.id===id);
+   return '<a class="biobel-fav-link" href="'+item.url+'"><span class="biobel-fav-icon" aria-hidden="true">'+item.icone+'</span><span style="min-width:0;flex:1;"><span class="biobel-fav-name">'+item.nome+'</span><span class="biobel-fav-desc">'+item.descricao+'</span></span><span aria-hidden="true" style="font-size:17px;color:#27d7a0;">›</span></a>';
+  }).join('');
+ }
+ function abrirEditor(){
+  options.innerHTML=ITEMS.map(item=>'<label class="biobel-fav-option"><input type="checkbox" value="'+item.id+'" '+(favoritos.includes(item.id)?'checked':'')+'><span><strong>'+item.nome+'</strong><span style="display:block;color:#93a3ba;font-size:10px;margin-top:2px;">'+item.descricao+'</span></span></label>').join('');
+  status.textContent='';
+  editor.hidden=false;
+  editBtn.setAttribute('aria-expanded','true');
+  editBtn.textContent='✕ Fechar';
+ }
+ function fecharEditor(){
+  editor.hidden=true;
+  editBtn.setAttribute('aria-expanded','false');
+  editBtn.textContent='⚙️ Personalizar';
+  status.textContent='';
+ }
+ editBtn.addEventListener('click',()=>editor.hidden?abrirEditor():fecharEditor());
+ $('biobelFavoritosCancelar')?.addEventListener('click',fecharEditor);
+ $('biobelFavoritosSalvar')?.addEventListener('click',()=>{
+  const marcados=[...options.querySelectorAll('input[type="checkbox"]:checked')].map(el=>el.value);
+  if(marcados.length>6){status.textContent='Escolha no máximo 6 favoritos.';return;}
+  try{localStorage.setItem(KEY,JSON.stringify(marcados));}
+  catch(e){status.textContent='Não foi possível salvar neste navegador. Verifique o espaço disponível.';return;}
+  favoritos=marcados;
+  render();
+  fecharEditor();
+  if(typeof window.mostrarToast==='function')window.mostrarToast('⭐ Seus favoritos foram atualizados.');
+ });
+ window.addEventListener('storage',e=>{if(e.key===KEY){favoritos=carregar();render();}});
+ render();
+})();
+</script>
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.03"></script>

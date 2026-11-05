@@ -1,5 +1,5 @@
 /* Biobel — shell compartilhado. v11.91 */
-const BIOBEL_VERSION="v12.03";
+const BIOBEL_VERSION="v12.04";
 (function(){
 "use strict";
 const PAGES={dashboard:"dashboard.html",calendarioPostagens:"calendario-postagens.html",caixa:"operacao.html",equipe:"equipe.html",campanhas:"vendas.html",ideias:"ideias.html",info:"analises.html",alertas:"alertas.html",config:"config.html",adm:"administracao.html",backup:"backup.html"};
