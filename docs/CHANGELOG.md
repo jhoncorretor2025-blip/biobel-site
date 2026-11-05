@@ -1,3 +1,9 @@
+## v12.03 — 05/11/2026
+- 📊 Novembro/2026 passa a ser a planilha principal padrão do painel Biobel.
+- 🗂️ Outubro, setembro e agosto continuam cadastrados como fontes secundárias para consulta e comparação.
+- 🔄 Adicionada migração automática única da antiga planilha padrão para novembro, respeitando escolhas de meses feitas depois da migração.
+- ♻️ Atualizados versão, cache das páginas e Service Worker para v12.03.
+
 ## v12.00 — 16/10/2026
 - ⏳ Adicionado ao shell compartilhado um lembrete após 30 minutos sem interação: “Está sem atividades? Não sabe o que fazer agora?” com atalho direto para as atividades da equipe.
 - 🔁 O lembrete reinicia após interação do usuário e pode ser adiado; volta a aparecer se houver novo período de inatividade.

@@ -240,8 +240,8 @@ body.light-mode[data-biobel-page="config"] #configTab > .card textarea{
  <small>O acesso DEV permanece liberado somente nesta sessão do navegador.</small>
 </div>
   <div class="mb-6">
-   <h2 class="text-xl font-bold">Configuração — Google Sheets</h2>
-   <p class="text-sm text-slate-400 mt-1">Cole o link da sua planilha Google. O dashboard poderá atualizar os dados automaticamente.</p>
+   <h2 class="text-xl font-bold">Configuração — Planilha principal (Novembro/2026)</h2>
+   <p class="text-sm text-slate-400 mt-1">A planilha principal de novembro/2026 alimenta o painel. Os meses anteriores ficam disponíveis no histórico.</p>
   </div>
   <label class="block text-sm font-semibold mb-2" for="googleSheetUrl">Link do Google Sheets</label>
   <input id="googleSheetUrl" type="url" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-500" placeholder="https://docs.google.com/spreadsheets/d/..." value="https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing">
@@ -638,6 +638,10 @@ body.light-mode[data-biobel-page="config"] #configTab > .card textarea{
   </div>
   <div style="display:flex;flex-direction:column;gap:14px;">
    <div style="background:#0b1728;border:1px solid rgba(39,215,160,.35);border-radius:10px;padding:12px 14px;">
+    <div style="font-size:12px;font-weight:800;color:#27d7a0;margin-bottom:6px;">v12.03 — 05/11/2026</div>
+    <div style="font-size:12.5px;color:#dce5f2;line-height:1.6;">📊 <strong>Novembro/2026 agora é a planilha principal:</strong> o painel passa a usar a planilha informada na configuração. Outubro, setembro e agosto continuam disponíveis como histórico, sem apagar os registros anteriores.</div>
+   </div>
+   <div style="background:#0b1728;border:1px solid rgba(39,215,160,.35);border-radius:10px;padding:12px 14px;">
     <div style="background:#0b1728;border:1px solid rgba(79,156,255,.28);border-radius:10px;padding:12px 14px;"><div style="font-size:12px;font-weight:800;color:#75b5ff;margin-bottom:6px;">v11.78 — 09/10/2026</div><div style="font-size:12.5px;color:#dce5f2;line-height:1.6;">✨ <strong>Configurações mais modernas:</strong> navegação por seções mais clara, cartões com melhor hierarquia, campos e botões padronizados, foco acessível e ajustes para telas pequenas. Alterações visuais restritas à página de Configuração.</div></div><div style="font-size:12px;font-weight:800;color:#27d7a0;margin-bottom:6px;">v11.78 — 08/10/2026</div>
     <div style="font-size:12.5px;color:#dce5f2;line-height:1.6;">🎨 <strong>Visual melhorado:</strong> no celular o topo ficou bem mais enxuto e a Visão Geral não "escapa" mais para o lado; os textos cinza ficaram mais fáceis de ler; o cartão da Meta ganhou uma <strong>barra de progresso colorida</strong> (verde, amarela ou vermelha, igual ao Semáforo); os cartões mostram um <strong>esqueleto brilhante</strong> enquanto carregam; e a logo agora é a do próprio site (nítida e sem depender do Google).</div>
    </div>
@@ -1000,11 +1004,11 @@ body.light-mode[data-biobel-page="config"] #configTab > .card textarea{
 .dev-password-toggle:hover{background:rgba(79,156,255,.16)!important;}
 .dev-password-toggle:focus-visible{outline:2px solid #27d7a0!important;outline-offset:1px!important;}
 body.light-mode .dev-password-toggle{color:#334155!important;}
-</style><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.00"></script>
+</style><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.03"></script>
 <script src="biobel-recognition.js?v=11.92"></script>
 <script src="biobel-planilha-leitura.js?v=11.92"></script>
 <script src="biobel-planilha-processamento.js?v=11.92"></script>
-<script src="biobel-planilha-comparacao.js?v=11.92"></script><script src="biobel-app.js?v=11.92"></script><script>
+<script src="biobel-planilha-comparacao.js?v=11.92"></script><script src="biobel-app.js?v=12.03"></script><script>
 function alternarVisibilidadeSenhaDev(inputId,botao){
  const input=document.getElementById(inputId);
  if(!input||!botao)return;

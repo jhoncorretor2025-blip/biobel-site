@@ -12747,12 +12747,14 @@ function printSimpleDay(){
  if(buildReceipt('daily-simple',day)) startReceiptPrint('daily-simple');
 }
 
-const DEFAULT_GOOGLE_URL='https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing';
-/* Fontes oficiais: continuam disponíveis mesmo se o localStorage for limpo/trocado de navegador.
-   A principal é a fonte padrão do mês atual; Setembro/2026 fica como histórico secundário. */
+const DEFAULT_GOOGLE_URL='https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing';
+/* Fontes oficiais: Novembro/2026 é a planilha principal.
+   Outubro, setembro e agosto permanecem disponíveis como histórico secundário. */
 const BIOBEL_PLANILHAS_OFICIAIS = [
- {nome:'Outubro 2026',url:DEFAULT_GOOGLE_URL,tipo:'principal'},
- {nome:'Setembro 2026',url:'https://docs.google.com/spreadsheets/d/1o99UbEDpc0wgnjAfF0D0DQZcLdR53zBMW3Cieqoa1IQ/edit?usp=sharing',tipo:'secundaria'}
+ {nome:'Novembro 2026',url:DEFAULT_GOOGLE_URL,tipo:'principal'},
+ {nome:'Outubro 2026',url:'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing',tipo:'secundaria'},
+ {nome:'Setembro 2026',url:'https://docs.google.com/spreadsheets/d/1o99UbEDpc0wgnjAfF0D0DQZcLdR53zBMW3Cieqoa1IQ/edit?usp=sharing',tipo:'secundaria'},
+ {nome:'Agosto 2026',url:'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing',tipo:'secundaria'}
 ];
 window.BIOBEL_PLANILHAS_OFICIAIS = BIOBEL_PLANILHAS_OFICIAIS;
 let googleTimer=null;
@@ -12841,20 +12843,24 @@ function saveGoogleConfig(){
 function getGoogleUrl(){
  let salvo='';
  try{ salvo=localStorage.getItem('biobel_google_sheet_url')||''; }catch(e){}
- // Migração única de uma planilha padrão antiga. Nunca sobrescrevemos uma escolha válida
- // do usuário (inclusive Setembro/2026), porque ela é uma fonte oficial secundária.
- const planilhaPrincipalNova='https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing';
- const planilhasPadraoAntigas=[
-  'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing',
-  'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing'
- ];
- if(planilhasPadraoAntigas.includes(salvo)){
-  salvo=planilhaPrincipalNova;
-  try{ localStorage.setItem('biobel_google_sheet_url',planilhaPrincipalNova); }catch(e){}
- }
+ const chaveMigracao='biobel_planilha_principal_novembro_migrada_v1';
+ try{
+  if(localStorage.getItem(chaveMigracao)!=='yes'){
+   const idsPadraoAntigos=[
+    '1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8',
+    '1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA'
+   ];
+   if(idsPadraoAntigos.includes(extractSpreadsheetId(salvo))){
+    salvo=DEFAULT_GOOGLE_URL;
+    localStorage.setItem('biobel_google_sheet_url',salvo);
+    const campo=document.getElementById('googleSheetUrl');
+    if(campo) campo.value=salvo;
+   }
+   localStorage.setItem(chaveMigracao,'yes');
+  }
+ }catch(e){ console.warn('Não foi possível concluir a migração da planilha principal:',e); }
  return salvo || document.getElementById('googleSheetUrl')?.value || DEFAULT_GOOGLE_URL;
 }
-
 /* ============================================================
    BIOBEL — ZONA: DADOS / GOOGLE SHEETS E PLANILHAS
    ============================================================ */
@@ -13103,10 +13109,11 @@ function removerPlanilhaSalva(index){
 function seedPlanilhas2026(){
  // Mantém os meses conhecidos, remove duplicatas pelo mesmo link e garante as fontes oficiais.
  let lista = getPlanilhasSalvas();
- const outubroUrl = DEFAULT_GOOGLE_URL;
+ const novembroUrl = DEFAULT_GOOGLE_URL;
+ const outubroUrl = 'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing';
  const setembroUrl = 'https://docs.google.com/spreadsheets/d/1o99UbEDpc0wgnjAfF0D0DQZcLdR53zBMW3Cieqoa1IQ/edit?usp=sharing';
+ const agostoUrl = 'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing';
  let mudou = false;
-
  const unicas = [];
  const urlsVistas = new Set();
  for(const p of Array.isArray(lista)?lista:[]){
@@ -13114,26 +13121,28 @@ function seedPlanilhas2026(){
    if(!url || urlsVistas.has(url)){ mudou=true; continue; }
    urlsVistas.add(url);
    const item={nome:String(p?.nome||'Planilha').trim()||'Planilha',url};
-   if(url===outubroUrl && item.nome==='Planilha principal'){
-     item.nome='Outubro 2026';
-     mudou=true;
-   }
+   if(url===novembroUrl && item.nome==='Planilha principal'){item.nome='Novembro 2026';mudou=true;}
+   if(url===outubroUrl && item.nome==='Planilha principal'){item.nome='Outubro 2026';mudou=true;}
    unicas.push(item);
  }
  lista=unicas;
-
- const idxOutubro=lista.findIndex(p=>p.url===outubroUrl);
- if(idxOutubro>=0){
-   if(lista[idxOutubro].nome!=='Outubro 2026'){lista[idxOutubro].nome='Outubro 2026';mudou=true;}
-   const [item]=lista.splice(idxOutubro,1); lista.unshift(item); mudou=true;
+ const idxNovembro=lista.findIndex(p=>p.url===novembroUrl);
+ if(idxNovembro>=0){
+   if(lista[idxNovembro].nome!=='Novembro 2026'){lista[idxNovembro].nome='Novembro 2026';mudou=true;}
+   const [item]=lista.splice(idxNovembro,1); lista.unshift(item); mudou=true;
  }else{
-   lista.unshift({nome:'Outubro 2026',url:outubroUrl}); mudou=true;
+   lista.unshift({nome:'Novembro 2026',url:novembroUrl}); mudou=true;
  }
-
- if(!lista.some(p=>p.url===setembroUrl)){
-   lista.push({nome:'Setembro 2026',url:setembroUrl}); mudou=true;
- }
-
+ const historicos=[
+  {nome:'Outubro 2026',url:outubroUrl},
+  {nome:'Setembro 2026',url:setembroUrl},
+  {nome:'Agosto 2026',url:agostoUrl}
+ ];
+ historicos.forEach(item=>{
+  const existente=lista.find(p=>p.url===item.url);
+  if(!existente){lista.push(item);mudou=true;}
+  else if(existente.nome!==item.nome){existente.nome=item.nome;mudou=true;}
+ });
  if(mudou) salvarListaPlanilhas(lista);
 }
 function escPlanilhaHtml(valor){
@@ -13215,7 +13224,7 @@ function renderPlanilhasSalvas(){
   vistos.add(u); return true;
  });
  const urlAtual=listaUnica.some(p=>p.url===atualRaw)?atualRaw:DEFAULT_GOOGLE_URL;
- const nomeAtual=listaUnica.find(p=>p.url===urlAtual)?.nome || 'Outubro 2026';
+ const nomeAtual=listaUnica.find(p=>p.url===urlAtual)?.nome || 'Novembro 2026';
 
  const pill=document.getElementById('planilhaAtualPill');
  if(pill) pill.innerHTML='🟢 Em uso: <strong>'+escPlanilhaHtml(nomeAtual)+'</strong>';
