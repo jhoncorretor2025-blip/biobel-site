@@ -22,23 +22,23 @@ function processarLinhasDoDia(sheetName, rows){
 
  const {dinheiro,debito,credito,pix}=pagamentos;
  const totalPagamentos=dinheiro+debito+credito+pix;
- // P2 é a célula oficial usada pelo painel para o valor "Vendido hoje".
- // Algumas leituras do Google/Apps Script não entregam o valor calculado da fórmula de P2.
- // Por isso guardamos a leitura direta e, se ela vier vazia, usamos o total diário já calculado
- // a partir dos pagamentos da mesma aba — que deve coincidir com P2.
- let vendaP2=obterValorCelulaPlanilha(rows,1,15,0);
+ // Q2 é a célula oficial da venda total do dia na planilha atual.
+ // Algumas leituras do Google/Apps Script não entregam o valor calculado da fórmula de Q2.
+ // Por isso usamos os totais de pagamento como alternativa quando Q2 não estiver disponível.
+ let vendaQ2=obterValorCelulaPlanilha(rows,1,16,0);
 
- // Fonte oficial da venda diária: soma dos totais de pagamento.
- // Isso evita que alterações de layout/fórmulas em "Entrada do dia" façam o
- // sistema capturar uma célula errada e transformar dezenas de milhares em milhões.
- let sales=totalPagamentos;
- let salesCelula='TOTAL_PAGAMENTOS';
+ // Fonte preferencial da venda diária: Q2. Se a fórmula não vier calculada,
+ // usa a soma das formas de pagamento da mesma aba.
+ let sales=vendaQ2>0?vendaQ2:totalPagamentos;
+ let salesCelula=vendaQ2>0?'Q2':(totalPagamentos>0?'TOTAL_PAGAMENTOS':null);
 
- // Fallback somente quando a planilha não trouxe nenhum total de pagamento.
- // Nesse caso, tenta localizar "Entrada do dia" nos formatos antigos.
- if(sales>0 && (!Number.isFinite(vendaP2) || vendaP2<=0)){
-  vendaP2=sales;
+ // Mantém o valor diário disponível aos componentes que exibem a venda do dia.
+ if(sales>0 && (!Number.isFinite(vendaQ2) || vendaQ2<=0)){
+  vendaQ2=sales;
  }
+
+ // Fallback somente quando Q2 e os pagamentos não trouxeram valor.
+ // Nesse caso, tenta localizar "Entrada do dia" nos formatos antigos.
  if(sales<=0){
   sales=0;
   salesCelula=null;
@@ -52,7 +52,7 @@ function processarLinhasDoDia(sheetName, rows){
     }
    }
   }
-  if(sales===0&&valorPlanilhaPreenchido(rows[1]?.[15])){ sales=numeroPlanilha(rows[1][15]); salesCelula='P2'; }
+  if(sales===0&&valorPlanilhaPreenchido(rows[1]?.[16])){ sales=numeroPlanilha(rows[1][16]); salesCelula='Q2'; vendaQ2=sales; }
  }
 
  const fechamentoInfo=extrairFechamentoCaixaDaPlanilha(rows);
@@ -81,7 +81,7 @@ function processarLinhasDoDia(sheetName, rows){
   initialCelula:initialInfo.celula,
   sales,
   salesCelula,
-  vendaP2,
+  vendaQ2,
 
   withdrawals:retiradaInfo.valor,
   withdrawalsEncontrado:retiradaInfo.encontrado,

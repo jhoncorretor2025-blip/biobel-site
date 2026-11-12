@@ -47,10 +47,10 @@
       return raw === hoje || raw === chaveHoje();
     });
     if (!dia) return null;
+    const q2 = Number(dia.vendaQ2);
+    if (Number.isFinite(q2) && q2 >= 0) return q2;
     const total = Number(dia.sales);
     if (Number.isFinite(total) && total >= 0) return total;
-    const p2 = Number(dia.vendaP2);
-    if (Number.isFinite(p2) && p2 >= 0) return p2;
     const pagamentos = ['dinheiro', 'debito', 'credito', 'pix']
       .reduce((sum, k) => sum + (Number(dia[k]) || 0), 0);
     return pagamentos > 0 ? pagamentos : null;

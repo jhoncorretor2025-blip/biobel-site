@@ -1,3 +1,8 @@
+## v12.05 — 12/11/2026
+- 🔧 Corrigida a leitura do total de vendas do dia: a célula oficial da planilha passou de P2 para Q2 após a inclusão de uma coluna.
+- 🧮 Q2 é priorizada; quando a fórmula não retorna valor, o painel usa a soma das formas de pagamento como alternativa.
+- ♻️ Atualizados a versão do sistema, os parâmetros de cache das páginas e o cache offline para v12.05.
+
 ## v12.04 — 05/11/2026
 - ⭐ Adicionada a área **Meus favoritos** na Visão Geral, com acesso rápido às tarefas da gerência e ao Controle da Meta.
 - ⚙️ A gerente pode personalizar até seis atalhos, escolhendo páginas e recursos mais utilizados.
