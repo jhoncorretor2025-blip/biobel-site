@@ -12747,11 +12747,13 @@ function printSimpleDay(){
  if(buildReceipt('daily-simple',day)) startReceiptPrint('daily-simple');
 }
 
-const DEFAULT_GOOGLE_URL='https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing';
-/* Fontes oficiais: Novembro/2026 é a planilha principal.
-   Outubro, setembro e agosto permanecem disponíveis como histórico secundário. */
+const DEFAULT_GOOGLE_URL='https://docs.google.com/spreadsheets/d/16WKbGkuj_8bOtSafrXe3bNtuU6y1e_Qm_B3SvCLXjg8/edit?usp=sharing';
+const NOVEMBRO_2026_GOOGLE_URL='https://docs.google.com/spreadsheets/d/11OfWbeMXGHv1pOu2sU8uj4Jv5tyCNYoEq1p-UPv2Nug/edit?usp=sharing';
+/* Fontes oficiais: Dezembro/2026 é a planilha principal.
+   Novembro, outubro, setembro e agosto permanecem disponíveis como histórico secundário. */
 const BIOBEL_PLANILHAS_OFICIAIS = [
- {nome:'Novembro 2026',url:DEFAULT_GOOGLE_URL,tipo:'principal'},
+ {nome:'Dezembro 2026',url:DEFAULT_GOOGLE_URL,tipo:'principal'},
+ {nome:'Novembro 2026',url:NOVEMBRO_2026_GOOGLE_URL,tipo:'secundaria'},
  {nome:'Outubro 2026',url:'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing',tipo:'secundaria'},
  {nome:'Setembro 2026',url:'https://docs.google.com/spreadsheets/d/1o99UbEDpc0wgnjAfF0D0DQZcLdR53zBMW3Cieqoa1IQ/edit?usp=sharing',tipo:'secundaria'},
  {nome:'Agosto 2026',url:'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing',tipo:'secundaria'}
@@ -12859,6 +12861,20 @@ function getGoogleUrl(){
    localStorage.setItem(chaveMigracao,'yes');
   }
  }catch(e){ console.warn('Não foi possível concluir a migração da planilha principal:',e); }
+ // Migração de dezembro: troca somente a antiga planilha padrão de novembro.
+ // URLs escolhidas manualmente pela loja são preservadas.
+ const chaveMigracaoDezembro='biobel_planilha_principal_dezembro_migrada_v1';
+ try{
+  if(localStorage.getItem(chaveMigracaoDezembro)!=='yes'){
+   if(extractSpreadsheetId(salvo)===extractSpreadsheetId(NOVEMBRO_2026_GOOGLE_URL)){
+    salvo=DEFAULT_GOOGLE_URL;
+    localStorage.setItem('biobel_google_sheet_url',salvo);
+    const campo=document.getElementById('googleSheetUrl');
+    if(campo) campo.value=salvo;
+   }
+   localStorage.setItem(chaveMigracaoDezembro,'yes');
+  }
+ }catch(e){ console.warn('Não foi possível concluir a migração para dezembro:',e); }
  return salvo || document.getElementById('googleSheetUrl')?.value || DEFAULT_GOOGLE_URL;
 }
 /* ============================================================
@@ -13109,7 +13125,8 @@ function removerPlanilhaSalva(index){
 function seedPlanilhas2026(){
  // Mantém os meses conhecidos, remove duplicatas pelo mesmo link e garante as fontes oficiais.
  let lista = getPlanilhasSalvas();
- const novembroUrl = DEFAULT_GOOGLE_URL;
+ const dezembroUrl = DEFAULT_GOOGLE_URL;
+ const novembroUrl = NOVEMBRO_2026_GOOGLE_URL;
  const outubroUrl = 'https://docs.google.com/spreadsheets/d/1ipd3Tn_nw8biEwEFMgyC4ZT04RthiTVvFYVRZJ85dj8/edit?usp=sharing';
  const setembroUrl = 'https://docs.google.com/spreadsheets/d/1o99UbEDpc0wgnjAfF0D0DQZcLdR53zBMW3Cieqoa1IQ/edit?usp=sharing';
  const agostoUrl = 'https://docs.google.com/spreadsheets/d/1idL5VN5CRRgQaXZb4i14V9_sRg6CbxUJx3M-PdSpJGA/edit?usp=sharing';
@@ -13121,19 +13138,20 @@ function seedPlanilhas2026(){
    if(!url || urlsVistas.has(url)){ mudou=true; continue; }
    urlsVistas.add(url);
    const item={nome:String(p?.nome||'Planilha').trim()||'Planilha',url};
+   if(url===dezembroUrl && item.nome==='Planilha principal'){item.nome='Dezembro 2026';mudou=true;}
    if(url===novembroUrl && item.nome==='Planilha principal'){item.nome='Novembro 2026';mudou=true;}
-   if(url===outubroUrl && item.nome==='Planilha principal'){item.nome='Outubro 2026';mudou=true;}
    unicas.push(item);
  }
  lista=unicas;
- const idxNovembro=lista.findIndex(p=>p.url===novembroUrl);
- if(idxNovembro>=0){
-   if(lista[idxNovembro].nome!=='Novembro 2026'){lista[idxNovembro].nome='Novembro 2026';mudou=true;}
-   const [item]=lista.splice(idxNovembro,1); lista.unshift(item); mudou=true;
+ const idxDezembro=lista.findIndex(p=>p.url===dezembroUrl);
+ if(idxDezembro>=0){
+   if(lista[idxDezembro].nome!=='Dezembro 2026'){lista[idxDezembro].nome='Dezembro 2026';mudou=true;}
+   const [item]=lista.splice(idxDezembro,1); lista.unshift(item); mudou=true;
  }else{
-   lista.unshift({nome:'Novembro 2026',url:novembroUrl}); mudou=true;
+   lista.unshift({nome:'Dezembro 2026',url:dezembroUrl}); mudou=true;
  }
  const historicos=[
+  {nome:'Novembro 2026',url:novembroUrl},
   {nome:'Outubro 2026',url:outubroUrl},
   {nome:'Setembro 2026',url:setembroUrl},
   {nome:'Agosto 2026',url:agostoUrl}

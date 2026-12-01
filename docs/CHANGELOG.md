@@ -1,3 +1,9 @@
+## v12.06 — 01/12/2026
+- 📊 Dezembro/2026 passa a ser a planilha principal do painel Biobel, usando o link informado para o mês.
+- 🗂️ Novembro/2026 permanece cadastrado como histórico, junto com outubro, setembro e agosto; nenhum dado da planilha anterior é apagado.
+- 🔄 Migração automática troca a configuração local somente quando ela ainda aponta para a antiga planilha padrão de novembro, preservando links personalizados.
+- ♻️ Atualizados a versão visível, os parâmetros de cache das páginas e o cache offline para v12.06.
+
 ## v12.05 — 12/11/2026
 - 🔧 Corrigida a leitura do total de vendas do dia: a célula oficial da planilha passou de P2 para Q2 após a inclusão de uma coluna.
 - 🧮 Q2 é priorizada; quando a fórmula não retorna valor, o painel usa a soma das formas de pagamento como alternativa.
