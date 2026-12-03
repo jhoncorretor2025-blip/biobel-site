@@ -1,6 +1,6 @@
 /* ============================================================
    BIOBEL — PROCESSAMENTO DE PLANILHAS
-   v11.34 — processamento diário preservado.
+   v12.07 — colunas por cabeçalho, Pix QR Code e compatibilidade entre meses.
    Responsabilidade: transformar as linhas de uma aba diária
    em um registro normalizado para daysData.
 
@@ -15,8 +15,49 @@
    extractRegistrosVendas.
    ============================================================ */
 
+/* ============================================================
+   COLUNAS DA PLANILHA — compatibilidade entre meses
+   Dezembro/2026 adicionou Pix QR Code e deslocou os campos de venda.
+   A leitura pelo cabeçalho mantém os meses anteriores funcionando.
+   ============================================================ */
+function normalizarCabecalhoVenda(valor){
+ return String(valor??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+}
+function obterColunasVenda(rows){
+ const antigas={dinheiro:[1],debito:[2],credito:[3],pix:[4],vendedora:5,tipo:6,produto:7,quantidade:8,genero:9,turno:10,horario:11};
+ let linhaCabecalho=-1;
+ for(let r=0;r<Math.min(Array.isArray(rows)?rows.length:0,10);r++){
+  const celulas=(rows[r]||[]).map(normalizarCabecalhoVenda);
+  if(celulas.some(x=>x.includes('vendedora'))&&celulas.some(x=>x.includes('tipo')&&x.includes('venda'))){linhaCabecalho=r;break;}
+ }
+ if(linhaCabecalho<0)return antigas;
+ const textos=(rows[linhaCabecalho]||[]).map(normalizarCabecalhoVenda);
+ const indice=(teste,padrao)=>{const i=textos.findIndex((t,idx)=>idx>0&&teste(t));return i>=0?i:padrao;};
+ const vendedora=indice(t=>t.includes('vendedora'),antigas.vendedora);
+ const base=vendedora===6?6:5;
+ const pix=textos.map((t,i)=>t.includes('pix')?i:-1).filter(i=>i>0);
+ return {
+  dinheiro:[indice(t=>t.includes('dinheiro'),1)],
+  debito:[indice(t=>t.includes('debito'),2)],
+  credito:[indice(t=>t.includes('credito'),3)],
+  pix:pix.length?pix:[4],
+  vendedora,
+  tipo:indice(t=>t.includes('tipo')&&t.includes('venda'),base+1),
+  produto:indice(t=>t.includes('produto'),base+2),
+  quantidade:indice(t=>t.includes('quantidade')||(t.includes('qt')&&t.includes('produto')),base+3),
+  genero:indice(t=>t.includes('genero')||t.includes('sexo')||t==='mulher'||t==='homem',base+4),
+  turno:indice(t=>t.includes('turno')||t==='manha'||t==='tarde'||t==='meio-dia'||t==='meio dia',base+5),
+  horario:indice(t=>t.includes('temp')||t.includes('horario')||t==='hora',base+6)
+ };
+}
+function somarColunasPagamento(linha,colunas){
+ const c=colunas||obterColunasVenda([]);
+ const indices=[...(c.dinheiro||[]),...(c.debito||[]),...(c.credito||[]),...(c.pix||[])];
+ return indices.reduce((total,i)=>total+numeroPlanilha(linha?.[i]),0);
+}
 function processarLinhasDoDia(sheetName, rows){
- const pagamentos=findPaymentTotals(rows);
+ const colunas=obterColunasVenda(rows);
+ const pagamentos=findPaymentTotals(rows,colunas);
  const initialInfo=extrairValorPorRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('inicio do caixa'));
  const retiradaInfo=extrairValorPorRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('retirada do caixa'));
 
@@ -58,18 +99,18 @@ function processarLinhasDoDia(sheetName, rows){
  const fechamentoInfo=extrairFechamentoCaixaDaPlanilha(rows);
  const closing=fechamentoInfo.encontrado ? fechamentoInfo.valor : null;
 
- const vendedoras=extractSellerTotals(rows);
- const vendedorasDetalhe=extractSellerDetalhes(rows);
- const qtdVendas=countTransactions(rows);
- const tipoVenda=extractTipoVendaTotais(rows);
- const produtos=extractProdutosVendidos(rows);
- const horarios=extractHorariosPico(rows);
- const {porTurno,porTurnoVend,totalComTurno}=extractTurnos(rows);
- const genero=extractGeneroTotais(rows);
- const vendasIndividuais=extractVendasIndividuais(rows);
- const {primeiraVenda,ultimaVenda}=extractPrimeiraUltimaVenda(rows);
- const horariosVendas=extractHorariosVendas(rows);
- const registrosVendas=extractRegistrosVendas(rows);
+ const vendedoras=extractSellerTotals(rows,colunas);
+ const vendedorasDetalhe=extractSellerDetalhes(rows,colunas);
+ const qtdVendas=countTransactions(rows,colunas);
+ const tipoVenda=extractTipoVendaTotais(rows,colunas);
+ const produtos=extractProdutosVendidos(rows,colunas);
+ const horarios=extractHorariosPico(rows,colunas);
+ const {porTurno,porTurnoVend,totalComTurno}=extractTurnos(rows,colunas);
+ const genero=extractGeneroTotais(rows,colunas);
+ const vendasIndividuais=extractVendasIndividuais(rows,colunas);
+ const {primeiraVenda,ultimaVenda}=extractPrimeiraUltimaVenda(rows,colunas);
+ const horariosVendas=extractHorariosVendas(rows,colunas);
+ const registrosVendas=extractRegistrosVendas(rows,colunas);
  const vendasSemHorario=registrosVendas.filter(v=>v.horario===null || v.horario===undefined).length;
 
  const diferencaVendasPagamentos=sales>0 ? sales-totalPagamentos : 0;
@@ -101,282 +142,170 @@ function processarLinhasDoDia(sheetName, rows){
    Dependências externas preservadas: normalizarNome(),
    extrairHoraDoValor(), extrairFracaoTempo() e formatarHoraFracao().
    ============================================================ */
-function findPaymentTotals(rows){
- // Procura a linha "total" da seção FORMA DE PAGAMENTO (colunas: nº, Dinheiro, Débito, Crédito, Pix)
+function findPaymentTotals(rows,colunas){
+ const c=colunas||obterColunasVenda(rows);
  for(let r=0;r<rows.length;r++){
-  const label=String(rows[r]?.[0]??'').trim().toLowerCase();
-  if(label==='total'){
-   const dinheiro=numeroPlanilha(rows[r][1]);
-   const debito=numeroPlanilha(rows[r][2]);
-   const credito=numeroPlanilha(rows[r][3]);
-   const pix=numeroPlanilha(rows[r][4]);
-   return {dinheiro,debito,credito,pix};
+  if(String(rows[r]?.[0]??'').trim().toLowerCase()==='total'){
+   const soma=indices=>indices.reduce((total,i)=>total+numeroPlanilha(rows[r]?.[i]),0);
+   return {dinheiro:soma(c.dinheiro),debito:soma(c.debito),credito:soma(c.credito),pix:soma(c.pix)};
   }
  }
  return {dinheiro:0,debito:0,credito:0,pix:0};
 }
-
-function extractSellerTotals(rows){
- const totals = {};
+function extractSellerTotals(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),totals={};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const vendedora = rows[r]?.[5];
-  if(!vendedora || typeof vendedora!=='string' || !vendedora.trim()) continue;
-  const nome = normalizarNome(vendedora);
-  const valorVenda=valorPagamentoDaLinha(rows[r]);
-  if(valorVenda>0) totals[nome] = (totals[nome]||0) + valorVenda;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const vendedor=rows[r]?.[c.vendedora];
+  if(!vendedor||typeof vendedor!=='string'||!vendedor.trim())continue;
+  const nome=normalizarNome(vendedor),valor=valorPagamentoDaLinha(rows[r],c);
+  if(valor>0)totals[nome]=(totals[nome]||0)+valor;
  }
  return totals;
 }
-
-function extractSellerDetalhes(rows){
- const detalhes = {};
- const colunaParaForma = {1:'dinheiro',2:'debito',3:'credito',4:'pix'};
+function extractSellerDetalhes(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),detalhes={};
+ const formas=[['dinheiro',c.dinheiro],['debito',c.debito],['credito',c.credito],['pix',c.pix]];
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const vendedora = rows[r]?.[5];
-  if(!vendedora || typeof vendedora!=='string' || !vendedora.trim()) continue;
-  const nome = normalizarNome(vendedora);
-  if(!detalhes[nome]) detalhes[nome]={total:0,qtd:0,dinheiro:0,debito:0,credito:0,pix:0,dinheiroValor:0,debitoValor:0,creditoValor:0,pixValor:0};
-  for(const c of [1,2,3,4]){
-   const v=numeroPlanilha(rows[r]?.[c]);
-   if(v>0){
-    detalhes[nome].total += v;
-    detalhes[nome].qtd += 1;
-    detalhes[nome][colunaParaForma[c]] += 1;
-    detalhes[nome][colunaParaForma[c]+'Valor'] += v;
-   }
-  }
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const vendedor=rows[r]?.[c.vendedora];
+  if(!vendedor||typeof vendedor!=='string'||!vendedor.trim())continue;
+  const nome=normalizarNome(vendedor);
+  if(!detalhes[nome])detalhes[nome]={total:0,qtd:0,dinheiro:0,debito:0,credito:0,pix:0,dinheiroValor:0,debitoValor:0,creditoValor:0,pixValor:0};
+  formas.forEach(([forma,indices])=>(indices||[]).forEach(col=>{
+   const valor=numeroPlanilha(rows[r]?.[col]);
+   if(valor>0){detalhes[nome].total+=valor;detalhes[nome].qtd++;detalhes[nome][forma]++;detalhes[nome][forma+'Valor']+=valor;}
+  }));
  }
  return detalhes;
 }
-
-function extractTipoVendaTotais(rows){
- const totais = {presencial:0, online:0, presencialValor:0, onlineValor:0};
+function extractTipoVendaTotais(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),totais={presencial:0,online:0,presencialValor:0,onlineValor:0};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const tipo = rows[r]?.[6];
-  if(!tipo || typeof tipo!=='string') continue;
-  const t = tipo.trim().toLowerCase();
-  if(t!=='presencial' && t!=='online') continue;
-  const valorVenda=valorPagamentoDaLinha(rows[r]);
-  if(valorVenda<=0) continue;
-  totais[t]++;
-  totais[t+'Valor'] += valorVenda;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const tipo=normalizarCabecalhoVenda(rows[r]?.[c.tipo]);
+  if(tipo!=='presencial'&&tipo!=='online')continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor<=0)continue;
+  totais[tipo]++;totais[tipo+'Valor']+=valor;
  }
  return totais;
 }
-
-function extractPrimeiraUltimaVenda(rows){
- // Usa a coluna "temp" (L) — mesma coluna já usada em Horários de Pico —
- // mas aqui guarda o horário exato da primeira e da última venda do dia.
- let primeira=null, ultima=null;
+function extractPrimeiraUltimaVenda(rows,colunas){
+ const c=colunas||obterColunasVenda(rows);let primeira=null,ultima=null;
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const frac = extrairFracaoTempo(rows[r]?.[11]);
-  if(frac===null) continue;
-  if(primeira===null || frac<primeira) primeira=frac;
-  if(ultima===null || frac>ultima) ultima=frac;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  if(valorPagamentoDaLinha(rows[r],c)<=0)continue;
+  const hora=extrairFracaoTempo(rows[r]?.[c.horario]);if(hora===null)continue;
+  if(primeira===null||hora<primeira)primeira=hora;if(ultima===null||hora>ultima)ultima=hora;
  }
- return { primeiraVenda: formatarHoraFracao(primeira), ultimaVenda: formatarHoraFracao(ultima) };
+ return {primeiraVenda:formatarHoraFracao(primeira),ultimaVenda:formatarHoraFracao(ultima)};
 }
-
-function extractHorariosVendas(rows){
- // Lista o horário exato (em fração do dia) de cada venda individual, em ordem crescente —
- // usada pra calcular os "intervalos sem vendas" (maiores gaps de tempo entre uma venda e outra).
- const horarios = [];
+function extractHorariosVendas(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),horarios=[];
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  let valorVenda = 0;
-  for(const c of [1,2,3,4]){
-   const v = rows[r]?.[c];
-   if(typeof v==='number') valorVenda += v;
-  }
-  if(valorVenda<=0) continue;
-  const frac = extrairFracaoTempo(rows[r]?.[11]);
-  if(frac===null) continue;
-  horarios.push(frac);
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  if(valorPagamentoDaLinha(rows[r],c)<=0)continue;
+  const hora=extrairFracaoTempo(rows[r]?.[c.horario]);if(hora!==null)horarios.push(hora);
  }
  return horarios.sort((a,b)=>a-b);
 }
-
-function extractGeneroTotais(rows){
- // Usa a coluna "genero" (J). Só conta linhas com vendedora preenchida (venda real) —
- // a planilha vem com "mulher" pré-preenchido em todo o molde de 60 linhas, mesmo nas vazias.
- // Também exige valor de venda > 0 (mesmo critério de countTransactions), pra bater com a contagem oficial de vendas.
- const totais = {mulher:{qtd:0,valor:0}, homem:{qtd:0,valor:0}};
+function extractGeneroTotais(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),totais={mulher:{qtd:0,valor:0},homem:{qtd:0,valor:0}};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const vendedoraRaw = rows[r]?.[5];
-  if(!vendedoraRaw || typeof vendedoraRaw!=='string' || !vendedoraRaw.trim()) continue; // sem vendedora = linha vazia do molde
-  const generoRaw = rows[r]?.[9];
-  if(!generoRaw || typeof generoRaw!=='string') continue;
-  const g = generoRaw.trim().toLowerCase();
-  if(g!=='mulher' && g!=='homem') continue;
-  let valorVenda = 0;
-  for(const c of [1,2,3,4]){
-   const v = rows[r]?.[c];
-   if(typeof v==='number') valorVenda += v;
-  }
-  if(valorVenda<=0) continue;
-  totais[g].qtd += 1;
-  totais[g].valor += valorVenda;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const vendedor=rows[r]?.[c.vendedora];
+  if(!vendedor||typeof vendedor!=='string'||!vendedor.trim())continue;
+  const genero=normalizarCabecalhoVenda(rows[r]?.[c.genero]);
+  if(genero!=='mulher'&&genero!=='homem')continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor<=0)continue;
+  totais[genero].qtd++;totais[genero].valor+=valor;
  }
  return totais;
 }
-
-function extractTurnos(rows){
- // Usa a coluna "turno de atendimento" (K) que já vem pronta na planilha (manhã/meio-dia/tarde).
- // Exige valor de venda > 0 (mesmo critério das outras contagens), pra não inflar com linhas vazias do molde.
- const porTurno = {};
- const porTurnoVend = {};
- const turnosValidos = ['manhã','meio-dia','tarde'];
- let totalComTurno = 0;
+function extractTurnos(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),porTurno={},porTurnoVend={};
+ const turnosValidos={manha:'manhã','meio-dia':'meio-dia','meio dia':'meio-dia',tarde:'tarde'};
+ let totalComTurno=0;
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const turnoRaw = rows[r]?.[10];
-  if(!turnoRaw || typeof turnoRaw!=='string') continue;
-  const turno = turnoRaw.trim();
-  if(!turnosValidos.includes(turno)) continue; // ignora valores estranhos tipo #VALUE!
-  let valorVenda = 0;
-  for(const c of [1,2,3,4]){
-   const v = rows[r]?.[c];
-   if(typeof v==='number') valorVenda += v;
-  }
-  if(valorVenda<=0) continue;
-  if(!porTurno[turno]) porTurno[turno] = {qtd:0, valor:0};
-  porTurno[turno].qtd += 1;
-  porTurno[turno].valor += valorVenda;
-  totalComTurno++;
-
-  const vendedoraRaw = rows[r]?.[5];
-  if(vendedoraRaw && typeof vendedoraRaw==='string' && vendedoraRaw.trim()){
-   const nome = normalizarNome(vendedoraRaw);
-   if(!porTurnoVend[turno]) porTurnoVend[turno] = {};
-   if(!porTurnoVend[turno][nome]) porTurnoVend[turno][nome] = {qtd:0, valor:0};
-   porTurnoVend[turno][nome].qtd += 1;
-   porTurnoVend[turno][nome].valor += valorVenda;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const turno=turnosValidos[normalizarCabecalhoVenda(rows[r]?.[c.turno])];if(!turno)continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor<=0)continue;
+  if(!porTurno[turno])porTurno[turno]={qtd:0,valor:0};
+  porTurno[turno].qtd++;porTurno[turno].valor+=valor;totalComTurno++;
+  const vendedor=rows[r]?.[c.vendedora];
+  if(vendedor&&typeof vendedor==='string'&&vendedor.trim()){
+   const nome=normalizarNome(vendedor);
+   if(!porTurnoVend[turno])porTurnoVend[turno]={};
+   if(!porTurnoVend[turno][nome])porTurnoVend[turno][nome]={qtd:0,valor:0};
+   porTurnoVend[turno][nome].qtd++;porTurnoVend[turno][nome].valor+=valor;
   }
  }
- return {porTurno, porTurnoVend, totalComTurno};
+ return {porTurno,porTurnoVend,totalComTurno};
 }
-
-function extractHorariosPico(rows){
- // Conta quantas vendas, o valor total e quanto foi em dinheiro, em cada hora do dia (coluna L, "temp").
- const porHora = {};
+function extractHorariosPico(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),porHora={};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const hora = extrairHoraDoValor(rows[r]?.[11]);
-  if(hora===null || hora<0 || hora>23) continue;
-  const dinheiro = typeof rows[r]?.[1]==='number' ? rows[r][1] : 0;
-  let valorVenda = 0;
-  for(const c of [1,2,3,4]){
-   const v = rows[r]?.[c];
-   if(typeof v==='number') valorVenda += v;
-  }
-  if(!porHora[hora]) porHora[hora] = {qtd:0, valor:0, dinheiro:0};
-  porHora[hora].qtd += 1;
-  porHora[hora].valor += valorVenda;
-  porHora[hora].dinheiro += dinheiro;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor<=0)continue;
+  const hora=extrairHoraDoValor(rows[r]?.[c.horario]);if(hora===null||hora<0||hora>23)continue;
+  const dinheiro=(c.dinheiro||[]).reduce((total,i)=>total+numeroPlanilha(rows[r]?.[i]),0);
+  if(!porHora[hora])porHora[hora]={qtd:0,valor:0,dinheiro:0};
+  porHora[hora].qtd++;porHora[hora].valor+=valor;porHora[hora].dinheiro+=dinheiro;
  }
  return porHora;
 }
-
-function extractProdutosVendidos(rows){
- // Soma a quantidade e o valor de cada produto vendido, olhando as colunas
- // "produto que foram vendidos" (H) e "qt de produtos" (I).
- const produtos = {};
+function extractProdutosVendidos(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),produtos={};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const produto = rows[r]?.[7];
-  if(!produto || typeof produto!=='string' || !produto.trim()) continue;
-  const nome = produto.trim();
-  const qt = rows[r]?.[8];
-  let valorVenda = 0;
-  for(const c of [1,2,3,4]){
-   const v = rows[r]?.[c];
-   if(typeof v==='number') valorVenda += v;
-  }
-  if(!produtos[nome]) produtos[nome] = {qtd:0, valor:0};
-  produtos[nome].qtd += (typeof qt==='number' ? qt : 1);
-  produtos[nome].valor += valorVenda;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const produto=rows[r]?.[c.produto];if(!produto||typeof produto!=='string'||!produto.trim())continue;
+  const nome=produto.trim(),quantidade=numeroPlanilha(rows[r]?.[c.quantidade]),valor=valorPagamentoDaLinha(rows[r],c);
+  if(!produtos[nome])produtos[nome]={qtd:0,valor:0};
+  produtos[nome].qtd+=quantidade>0?quantidade:1;produtos[nome].valor+=valor;
  }
  return produtos;
 }
-
-function countTransactions(rows){
- let qtd = 0;
+function countTransactions(rows,colunas){
+ const c=colunas||obterColunasVenda(rows);let qtd=0;
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  if(valorPagamentoDaLinha(rows[r])>0) qtd++;
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  if(valorPagamentoDaLinha(rows[r],c)>0)qtd++;
  }
  return qtd;
 }
-
-function extractVendasIndividuais(rows){
- const valores = [];
+function extractVendasIndividuais(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),valores=[];
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const valorVenda=valorPagamentoDaLinha(rows[r]);
-  if(valorVenda>0) valores.push(valorVenda);
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor>0)valores.push(valor);
  }
  return valores;
 }
-
-function extractRegistrosVendas(rows){
- const registros = [];
+function extractRegistrosVendas(rows,colunas){
+ const c=colunas||obterColunasVenda(rows),registros=[];
+ const turnosValidos={manha:'manhã','meio-dia':'meio-dia','meio dia':'meio-dia',tarde:'tarde'};
  for(let r=0;r<rows.length;r++){
-  const rownum = rows[r]?.[0];
-  const label = String(rownum??'').trim().toLowerCase();
-  if(label==='total') break;
-  if(typeof rownum!=='number') continue;
-  const valorVenda=valorPagamentoDaLinha(rows[r]);
-  if(valorVenda<=0) continue;
-  const vendedoraRaw = rows[r]?.[5];
-  const vendedora = (vendedoraRaw && typeof vendedoraRaw==='string' && vendedoraRaw.trim()) ? normalizarNome(vendedoraRaw) : null;
-  const turnoRaw = rows[r]?.[10];
-  const turno = (turnoRaw && typeof turnoRaw==='string' && ['manhã','meio-dia','tarde'].includes(turnoRaw.trim())) ? turnoRaw.trim() : null;
-  const qtdItensRaw = rows[r]?.[8];
-  const qtdItensNumero = numeroPlanilha(qtdItensRaw);
-  const qtdItens = qtdItensNumero>0 ? qtdItensNumero : null;
-  const horarioFrac = extrairFracaoTempo(rows[r]?.[11]);
-  // Tipo da venda (coluna G): 'online' | 'presencial' | null (em branco/outro). Quem usa decide: online = 'online'; o resto conta como loja.
-  const tipoTxt = (typeof rows[r]?.[6]==='string') ? rows[r][6].trim().toLowerCase() : '';
-  const tipo = (tipoTxt==='online' || tipoTxt==='presencial') ? tipoTxt : null;
-  registros.push({ valor: valorVenda, vendedora, turno, qtdItens, horario: horarioFrac, hora: formatarHoraFracao(horarioFrac), tipo });
+  const rownum=rows[r]?.[0],label=String(rownum??'').trim().toLowerCase();
+  if(label==='total')break;if(typeof rownum!=='number')continue;
+  const valor=valorPagamentoDaLinha(rows[r],c);if(valor<=0)continue;
+  const vendedorRaw=rows[r]?.[c.vendedora];
+  const vendedora=(vendedorRaw&&typeof vendedorRaw==='string'&&vendedorRaw.trim())?normalizarNome(vendedorRaw):null;
+  const turno=turnosValidos[normalizarCabecalhoVenda(rows[r]?.[c.turno])]||null;
+  const qtdItensNumero=numeroPlanilha(rows[r]?.[c.quantidade]),qtdItens=qtdItensNumero>0?qtdItensNumero:null;
+  const horario=extrairFracaoTempo(rows[r]?.[c.horario]);
+  const tipoTxt=normalizarCabecalhoVenda(rows[r]?.[c.tipo]),tipo=(tipoTxt==='online'||tipoTxt==='presencial')?tipoTxt:null;
+  registros.push({valor,vendedora,turno,qtdItens,horario,hora:formatarHoraFracao(horario),tipo});
  }
  return registros;
 }
@@ -394,10 +323,8 @@ function numeroPlanilha(v){
  return Number.isFinite(n) ? n : 0;
 }
 
-function valorPagamentoDaLinha(row){
- let total=0;
- for(const c of [1,2,3,4]) total+=numeroPlanilha(row?.[c]);
- return total;
+function valorPagamentoDaLinha(row,colunas){
+ return somarColunasPagamento(row,colunas);
 }
 
 

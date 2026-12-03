@@ -1,3 +1,9 @@
+## v12.07 — 03/12/2026
+- 🔧 Corrigida a leitura das colunas da planilha de dezembro: o sistema agora identifica os campos pelo cabeçalho, em vez de depender de posições antigas.
+- 👥 Restaurada a identificação das vendedoras e corrigidos os dados de tipo de venda, produtos, quantidades, gênero, turnos e horários.
+- 💳 Pix máquina e Pix QR Code agora são somados corretamente nos totais e nos detalhes por vendedora.
+- ♻️ Mantida a compatibilidade com os formatos das planilhas dos meses anteriores; atualizados versão, cache das páginas e cache offline para v12.07.
+
 ## v12.06 — 01/12/2026
 - 📊 Dezembro/2026 passa a ser a planilha principal do painel Biobel, usando o link informado para o mês.
 - 🗂️ Novembro/2026 permanece cadastrado como histórico, junto com outubro, setembro e agosto; nenhum dado da planilha anterior é apagado.
