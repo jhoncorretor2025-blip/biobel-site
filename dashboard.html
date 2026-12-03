@@ -124,6 +124,17 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
 @media(max-width:1100px){.biobel-atendimento-v2-grid{grid-template-columns:1.2fr repeat(2,minmax(0,1fr))}.biobel-atendimento-v2-projecao{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.biobel-atendimento-v2-grid{grid-template-columns:1fr 1fr}.biobel-atendimento-v2-kpi.principal{grid-column:1/-1}.biobel-atendimento-v2-projecao{grid-template-columns:1fr}.biobel-atendimento-v2-chart-wrap{height:190px}}
 @media(max-width:480px){.biobel-atendimento-card-v2{padding:13px}.biobel-atendimento-v2-grid{gap:7px}.biobel-atendimento-v2-kpi{padding:9px}.biobel-atendimento-v2-kpi.principal strong{font-size:25px}.biobel-atendimento-v2-kpi strong{font-size:17px}.biobel-atendimento-v2-chart{padding:9px}.biobel-atendimento-v2-chart-wrap{height:175px}}
+
+/* ===== Destaques rápidos: horário de pico e comparação diária ===== */
+.biobel-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.biobel-insight-card{min-width:0;background:linear-gradient(145deg,#101f34,#0b1728);border:1px solid #243b57;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.biobel-insight-label{font-size:10px;color:#93a3ba;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
+.biobel-insight-value{font-size:21px;font-weight:900;color:#eef5ff;line-height:1.15;margin-top:6px}
+.biobel-insight-sub{font-size:10.5px;color:#8fa2ba;line-height:1.4;margin-top:5px}
+body.light-mode .biobel-insight-card{background:linear-gradient(145deg,#fff,#f4f8fc);border-color:#d7e1ec}
+body.light-mode .biobel-insight-label,body.light-mode .biobel-insight-sub{color:#64748b}
+body.light-mode .biobel-insight-value{color:#172033}
+@media(max-width:520px){.biobel-insight-grid{gap:7px}.biobel-insight-card{padding:10px}.biobel-insight-value{font-size:17px}.biobel-insight-sub{font-size:9.5px}}
 </style><style>
 @media(max-width:640px){#resumoVendasHoje{grid-template-columns:1fr!important}.x{display:none}}
 </style></head><body data-biobel-page="dashboard" class="min-h-screen bg-slate-950 text-slate-100">
@@ -144,7 +155,7 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
 -->
 <main id="dashboardTab" class="max-w-7xl mx-auto p-4 md:p-6 space-y-4" role="tabpanel" aria-labelledby="tabDashboard">
   <div class="biobel-dashboard-heading no-print" aria-label="Cabeçalho da Visão Geral">
-   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v12.07</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
+   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v12.08</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
    <div class="biobel-dashboard-heading-weather" aria-label="Clima de hoje e previsão de amanhã"><span style="font-size:10px;color:#71849d;font-weight:800;">🌦️ Clima</span><span id="indicadorClimaTopo" style="display:none;"></span></div>
   </div>
 
@@ -219,6 +230,19 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
    <div class="biobel-context">
     <span class="biobel-context-label">🌦️ Clima</span><span id="kpiClimaTexto" class="biobel-context-label">—</span>
    </div>
+   <section class="biobel-insight-grid" aria-label="Destaques de movimento e comparação de vendas">
+    <article class="biobel-insight-card">
+     <div class="biobel-insight-label">🕒 Horário de maior movimento</div>
+     <div id="kpiHorarioPicoValor" class="biobel-insight-value">—</div>
+     <div id="kpiHorarioPicoSub" class="biobel-insight-sub">Aguardando os horários das vendas...</div>
+    </article>
+    <article class="biobel-insight-card">
+     <div id="kpiComparativoDestaqueLabel" class="biobel-insight-label">📊 Comparativo com o dia útil anterior</div>
+     <div id="kpiComparativoDestaqueValor" class="biobel-insight-value">—</div>
+     <div id="kpiComparativoDestaqueSub" class="biobel-insight-sub">Aguardando base de comparação...</div>
+    </article>
+   </section>
+
    <details class="biobel-section-compact" open>
     <summary>📈 Comparativo diário <span id="kpiComparativoResumo" style="font-weight:700;color:#93a3ba;">Hoje × ontem</span></summary>
     <div class="biobel-compare-scroll" style="overflow-x:auto;"><table class="biobel-compare-table"><thead><tr><th>Métrica</th><th id="kpiComparativoHojeHeader">Hoje</th><th id="kpiComparativoAnteriorHeader">Dia útil anterior</th><th>Média anterior</th><th>Variação</th></tr></thead><tbody id="kpiComparativoBody"></tbody></table></div>
@@ -577,11 +601,11 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
 </script>
 
 </main>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.07"></script>
-<script src="biobel-recognition.js?v=12.07"></script>
-<script src="biobel-planilha-leitura.js?v=12.07"></script>
-<script src="biobel-planilha-processamento.js?v=12.07"></script>
-<script src="biobel-planilha-comparacao.js?v=12.07"></script><script src="biobel-app.js?v=12.07"></script><script src="inteligencia-operacional.js?v=12.07"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.08"></script>
+<script src="biobel-recognition.js?v=12.08"></script>
+<script src="biobel-planilha-leitura.js?v=12.08"></script>
+<script src="biobel-planilha-processamento.js?v=12.08"></script>
+<script src="biobel-planilha-comparacao.js?v=12.08"></script><script src="biobel-app.js?v=12.08"></script><script src="inteligencia-operacional.js?v=12.08"></script>
 <script>
 (function(){
  'use strict';
@@ -702,6 +726,8 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
   const top=document.getElementById('kpiLiderHojeTop'); if(top){ top.textContent=''; top.style.display='none'; }
   const av=document.getElementById('kpiVendaHojeAviso'); if(av) av.remove();
   set('kpiAlertasResumo','Sem dados'); set('kpiComparativoResumo','Sem dados');
+  set('kpiHorarioPicoValor','—'); set('kpiHorarioPicoSub',msg);
+  set('kpiComparativoDestaqueValor','—'); set('kpiComparativoDestaqueSub',msg);
   const body=document.getElementById('kpiAlertasBody'); if(body) body.innerHTML='<tr><td colspan="4" class="biobel-alert-empty">⏳ '+msg+' Os alertas aparecem quando os dados chegarem.</td></tr>';
  }
  function renderCompact(){
@@ -825,6 +851,50 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
    const anteriorHeader=document.getElementById('kpiComparativoAnteriorHeader');
    if(anteriorHeader){
     anteriorHeader.textContent=ontem?.dia ? 'Anterior ('+String(ontem.dia)+')' : 'Dia útil anterior';
+   }
+
+   // Destaque 8: hora com mais vendas (quantidade de transações), usando os horários lidos da planilha.
+   const picoValorEl=document.getElementById('kpiHorarioPicoValor');
+   const picoSubEl=document.getElementById('kpiHorarioPicoSub');
+   if(picoValorEl&&picoSubEl){
+    const porHora=hoje?.horarios&&typeof hoje.horarios==='object'?hoje.horarios:{};
+    const pico=Object.keys(porHora).map(h=>({
+     hora:Number(h),
+     qtd:Number(porHora[h]?.qtd)||0,
+     valor:Number(porHora[h]?.valor)||0
+    })).filter(x=>Number.isInteger(x.hora)&&x.hora>=0&&x.hora<=23&&x.qtd>0)
+      .sort((a,b)=>(b.qtd-a.qtd)||(b.valor-a.valor)||(a.hora-b.hora))[0];
+    if(pico){
+     const horaInicio=String(pico.hora).padStart(2,'0')+'h';
+     const horaFim=String((pico.hora+1)%24).padStart(2,'0')+'h';
+     picoValorEl.textContent=horaInicio+'–'+horaFim;
+     picoSubEl.textContent=pico.qtd+' venda'+(pico.qtd===1?'':'s')+' · '+moeda(pico.valor)+' naquele horário';
+    }else{
+     picoValorEl.textContent='—';
+     picoSubEl.textContent='Sem horário registrado nas vendas deste dia.';
+    }
+   }
+
+   // Destaque 9: compara o faturamento do dia exibido com o dia útil anterior (domingo fica fora).
+   const compValorEl=document.getElementById('kpiComparativoDestaqueValor');
+   const compSubEl=document.getElementById('kpiComparativoDestaqueSub');
+   const compLabelEl=document.getElementById('kpiComparativoDestaqueLabel');
+   if(compValorEl&&compSubEl){
+    const infoAnterior=infoDia(ontem);
+    const rotuloBase=infoMostrado?.ehHoje?'hoje':('dia '+(infoMostrado?.data||'selecionado'));
+    compLabelEl.textContent='📊 '+rotuloBase+' × dia útil anterior';
+    if(ontem&&val(ontem)>0){
+     const diferenca=total-val(ontem);
+     const variacao=((total-val(ontem))/val(ontem))*100;
+     compValorEl.textContent=(diferenca>=0?'+':'−')+moeda(Math.abs(diferenca));
+     compValorEl.style.color=diferenca>=0?'#27d7a0':'#fb7185';
+     const direcao=variacao>0?'acima':variacao<0?'abaixo':'igual';
+     compSubEl.textContent=(variacao>0?'+':'')+variacao.toFixed(1).replace('.',',')+'% '+direcao+' · referência '+(infoAnterior?.data||ontem.dia||'dia anterior');
+    }else{
+     compValorEl.textContent='—';
+     compValorEl.style.color='';
+     compSubEl.textContent=ontem?'O dia útil anterior não teve faturamento para comparar.':'Ainda não há outro dia lançado para comparação.';
+    }
    }
    const body=document.getElementById('kpiAlertasBody'), alertas=[];
    // Agrupa todos os dias com horário ausente em um único alerta, evitando linhas repetidas.
@@ -1325,5 +1395,5 @@ body.light-mode .biobel-atendimento-v2-chart-title{color:#172033}
  setInterval(atualizarVendaHojeMini,60000);
 })();
 </script>
-<script src="biobel-meta-coletiva.js?v=12.07"></script>
+<script src="biobel-meta-coletiva.js?v=12.08"></script>
 </body></html>

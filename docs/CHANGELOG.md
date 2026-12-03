@@ -1,3 +1,8 @@
+## v12.08 — 03/12/2026
+- 🕒 Adicionado à Visão Geral o horário de maior movimento, identificado pela quantidade de vendas registradas em cada hora.
+- 📊 Adicionado um resumo do faturamento em comparação com o dia útil anterior, com diferença em reais e percentual; domingos continuam fora da comparação.
+- 📈 Mantido o comparativo diário detalhado já existente; atualizados versão, cache das páginas e cache offline para v12.08.
+
 ## v12.07 — 03/12/2026
 - 🔧 Corrigida a leitura das colunas da planilha de dezembro: o sistema agora identifica os campos pelo cabeçalho, em vez de depender de posições antigas.
 - 👥 Restaurada a identificação das vendedoras e corrigidos os dados de tipo de venda, produtos, quantidades, gênero, turnos e horários.
