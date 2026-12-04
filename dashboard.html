@@ -135,6 +135,16 @@ body.light-mode .biobel-insight-card{background:linear-gradient(145deg,#fff,#f4f
 body.light-mode .biobel-insight-label,body.light-mode .biobel-insight-sub{color:#64748b}
 body.light-mode .biobel-insight-value{color:#172033}
 @media(max-width:520px){.biobel-insight-grid{gap:7px}.biobel-insight-card{padding:10px}.biobel-insight-value{font-size:17px}.biobel-insight-sub{font-size:9.5px}}
+
+.biobel-date-filter{display:flex;align-items:center;gap:7px;padding:5px 7px 5px 10px;border:1px solid #29405b;border-radius:10px;background:#0b1728}
+.biobel-date-filter span{font-size:10.5px;font-weight:900;color:#93a3ba;white-space:nowrap}
+.biobel-date-filter input{min-width:132px;background:#101f34;border:1px solid #29405b;border-radius:7px;padding:6px 8px;color:#dce5f2;font-size:11px;color-scheme:dark}
+.biobel-date-filter button{border:1px solid rgba(39,215,160,.3);background:rgba(39,215,160,.09);color:#27d7a0;border-radius:7px;padding:6px 9px;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.biobel-date-filter button:hover{background:rgba(39,215,160,.16)}
+body.light-mode .biobel-date-filter{background:#fff;border-color:#d7e1ec}
+body.light-mode .biobel-date-filter span{color:#64748b}
+body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1ec;color:#172033;color-scheme:light}
+@media(max-width:700px){.biobel-date-filter{width:100%;justify-content:flex-start}.biobel-date-filter input{flex:1;min-width:0}}
 </style><style>
 @media(max-width:640px){#resumoVendasHoje{grid-template-columns:1fr!important}.x{display:none}}
 </style></head><body data-biobel-page="dashboard" class="min-h-screen bg-slate-950 text-slate-100">
@@ -155,8 +165,8 @@ body.light-mode .biobel-insight-value{color:#172033}
 -->
 <main id="dashboardTab" class="max-w-7xl mx-auto p-4 md:p-6 space-y-4" role="tabpanel" aria-labelledby="tabDashboard">
   <div class="biobel-dashboard-heading no-print" aria-label="Cabeçalho da Visão Geral">
-   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v12.08</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
-   <div class="biobel-dashboard-heading-weather" aria-label="Clima de hoje e previsão de amanhã"><span style="font-size:10px;color:#71849d;font-weight:800;">🌦️ Clima</span><span id="indicadorClimaTopo" style="display:none;"></span></div>
+   <div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><div class="biobel-dashboard-heading-title">Visão Geral</div><span id="versaoSistemaTela" style="display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(14,169,122,.35);border-radius:8px;background:rgba(14,169,122,.10);color:#27d7a0;font-size:10px;font-weight:900;letter-spacing:.04em;">v12.09</span></div><div class="biobel-dashboard-heading-sub">Resumo rápido da loja</div></div>
+   <div class="biobel-dashboard-heading-weather" aria-label="Data de referência e clima"><label class="biobel-date-filter" for="biobelDataReferencia"><span>📅 Ver dia</span><input id="biobelDataReferencia" type="date" aria-label="Escolher a data das informações diárias" title="Selecione um dia com dados na planilha"><button type="button" id="biobelDataHojeBtn" title="Voltar para a data de hoje">Hoje</button></label><span style="font-size:10px;color:#71849d;font-weight:800;">🌦️ Clima</span><span id="indicadorClimaTopo" style="display:none;"></span></div>
   </div>
 
   <style>
@@ -601,11 +611,11 @@ body.light-mode .biobel-insight-value{color:#172033}
 </script>
 
 </main>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.08"></script>
-<script src="biobel-recognition.js?v=12.08"></script>
-<script src="biobel-planilha-leitura.js?v=12.08"></script>
-<script src="biobel-planilha-processamento.js?v=12.08"></script>
-<script src="biobel-planilha-comparacao.js?v=12.08"></script><script src="biobel-app.js?v=12.08"></script><script src="inteligencia-operacional.js?v=12.08"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.09"></script>
+<script src="biobel-recognition.js?v=12.09"></script>
+<script src="biobel-planilha-leitura.js?v=12.09"></script>
+<script src="biobel-planilha-processamento.js?v=12.09"></script>
+<script src="biobel-planilha-comparacao.js?v=12.09"></script><script src="biobel-app.js?v=12.09"></script><script src="inteligencia-operacional.js?v=12.09"></script>
 <script>
 (function(){
  'use strict';
@@ -682,9 +692,29 @@ body.light-mode .biobel-insight-value{color:#172033}
 <script>
 (function(){
  function arrData(){try{return Array.isArray(daysData)?daysData:(Array.isArray(window.daysData)?window.daysData:[]);}catch(e){return Array.isArray(window.daysData)?window.daysData:[];}}
+ const CHAVE_DATA_REFERENCIA='biobel_data_referencia_dashboard_v1';
+ function agoraRef(){return typeof window.obterAgoraBrasilia==='function'?window.obterAgoraBrasilia():new Date();}
+ function dataISOHoje(){const n=agoraRef();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+ function isoParaChaveAba(iso){const p=String(iso||'').split('-');return p.length===3?p[2]+'.'+p[1]:'';}
+ function chaveAbaParaISO(chave){const p=String(chave||'').split('.');if(p.length!==2)return '';const n=agoraRef(),dia=Number(p[0]),mes=Number(p[1]),ano=mes>(n.getMonth()+1)?n.getFullYear()-1:n.getFullYear();if(!(dia>0&&mes>0&&mes<=12))return '';return ano+'-'+String(mes).padStart(2,'0')+'-'+String(dia).padStart(2,'0');}
+ function dataReferenciaSalva(){try{return localStorage.getItem(CHAVE_DATA_REFERENCIA)||'';}catch(e){return '';}}
+ function diaReferencia(a){const escolhida=dataReferenciaSalva();if(escolhida){const chave=isoParaChaveAba(escolhida);return a.find(x=>String(x?.dia||'')===chave)||null;}const hoje=isoParaChaveAba(dataISOHoje());return a.find(x=>String(x?.dia||'')===hoje)||a[a.length-1]||null;}
+ function configurarSeletorDataReferencia(){
+  const input=document.getElementById('biobelDataReferencia'),btn=document.getElementById('biobelDataHojeBtn');
+  if(!input||input.dataset.ready==='yes')return;
+  input.dataset.ready='yes';input.max=dataISOHoje();input.value=dataReferenciaSalva()||dataISOHoje();
+  input.addEventListener('change',()=>{
+   const escolhida=String(input.value||'');
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(escolhida)||escolhida>dataISOHoje()){input.value=dataReferenciaSalva()||dataISOHoje();return;}
+   try{localStorage.setItem(CHAVE_DATA_REFERENCIA,escolhida);}catch(e){console.warn('Não foi possível salvar a data de referência:',e);}
+   renderCompact();
+  });
+  if(btn)btn.addEventListener('click',()=>{try{localStorage.removeItem(CHAVE_DATA_REFERENCIA);}catch(e){}input.value=dataISOHoje();renderCompact();});
+ }
+ function dataBonitaISO(iso){const p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';}
  function moeda(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
  function cfg(){const d={minimo:15,maximo:25,forte:26,muitoForte:36,recorde:51};try{return {...d,...JSON.parse(localStorage.getItem('biobel_atendimento_config_v1')||'{}')};}catch(e){return d;}}
- function diaHoje(a){const ag=typeof window.obterAgoraBrasilia==='function'?window.obterAgoraBrasilia():new Date();const k=String(ag.getDate()).padStart(2,'0')+'.'+String(ag.getMonth()+1).padStart(2,'0');return a.find(x=>String(x?.dia||'')===k)||a[a.length-1];}
+ function diaHoje(a){return diaReferencia(a);}
  function nAt(d){return (d?.registrosVendas||[]).filter(v=>String(v?.vendedora||'').trim()).length;}
  function val(d){return Number(d?.vendaQ2)||Number(d?.sales)||0;}
  function lider(d){const v=d?.vendedoras||{};return Object.keys(v).map(n=>({n,v:Number(v[n])||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];}
@@ -703,8 +733,9 @@ body.light-mode .biobel-insight-value{color:#172033}
           semana:['dom','seg','ter','qua','qui','sex','sáb'][new Date(tDia).getUTCDay()],
           rel:dif===0?'hoje':dif===1?'ontem':dif===2?'anteontem':'antes', dif, ehHoje:dif===0};
  }
- function rotuloDia(i){
-  if(!i) return {venda:'Venda hoje', lider:'Líder do dia'};
+ function rotuloDia(i,selecionado){
+  if(!i) return {venda:'Data selecionada', lider:'Líder do dia'};
+  if(selecionado) return {venda:'Vendas · '+i.data, lider:'Líder · '+i.data};
   const quando={hoje:'de hoje',ontem:'de ontem',anteontem:'de anteontem'}[i.rel];
   if(i.ehHoje) return {venda:'Venda hoje · '+i.semana+' '+i.data, lider:'Líder de hoje · '+i.data};
   if(quando) return {venda:'Venda '+quando+' · '+i.semana+' '+i.data, lider:'Líder '+quando+' · '+i.data};
@@ -730,10 +761,36 @@ body.light-mode .biobel-insight-value{color:#172033}
   set('kpiComparativoDestaqueValor','—'); set('kpiComparativoDestaqueSub',msg);
   const body=document.getElementById('kpiAlertasBody'); if(body) body.innerHTML='<tr><td colspan="4" class="biobel-alert-empty">⏳ '+msg+' Os alertas aparecem quando os dados chegarem.</td></tr>';
  }
+ function renderCompactSemDataEscolhida(iso){
+  const data=dataBonitaISO(iso)||'data selecionada',msg='Não há vendas lançadas em '+data+'.';
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  document.querySelectorAll('.biobel-kpi.kpi-carregando').forEach(c=>c.classList.remove('kpi-carregando'));
+  document.querySelector('.biobel-kpi-grid')?.setAttribute('aria-busy','false');
+  if(typeof pintarBarraMetaBiobel==='function')pintarBarraMetaBiobel(0,null,'sem dados');
+  set('kpiMetaValor','—');set('kpiMetaSub',msg);set('kpiMetaExtra','Escolha outra data com registros.');
+  set('kpiVendaHojeLabel','🛍️ Vendas · '+data);set('kpiVendaHoje','—');set('kpiVendaHojeSub',msg);set('kpiVendaHojeUltimo','');
+  set('kpiLiderHojeLabel','🏆 Líder · '+data);set('kpiLiderHoje','—');set('kpiLiderHojeSub','Sem vendas registradas.');
+  set('kpiHorarioPicoValor','—');set('kpiHorarioPicoSub',msg);
+  set('kpiComparativoDestaqueValor','—');set('kpiComparativoDestaqueSub','Sem base para comparação.');
+  set('kpiComparativoResumo','Sem dados');set('kpiAlertasResumo','Sem dados');
+  const top=document.getElementById('kpiLiderHojeTop');if(top){top.textContent='';top.style.display='none';}
+  const ult=document.getElementById('kpiVendaHojeUltimo');if(ult)ult.style.display='none';
+  const aviso=document.getElementById('kpiVendaHojeAviso');if(aviso)aviso.remove();
+  const comp=document.getElementById('kpiComparativoBody');if(comp)comp.innerHTML='<tr><td colspan="5" class="biobel-alert-empty">'+msg+'</td></tr>';
+  const body=document.getElementById('kpiAlertasBody');if(body)body.innerHTML='<tr><td colspan="4" class="biobel-alert-empty">'+msg+'</td></tr>';
+ }
  function renderCompact(){
   try{
+   configurarSeletorDataReferencia();
    const a=arrData(), hoje=diaHoje(a), idx=a.indexOf(hoje);
    if(!a.length){ renderCompactSemDados(); return; }
+   if(!hoje){renderCompactSemDataEscolhida(dataReferenciaSalva());return;}
+   const dataSelecionada=!!dataReferenciaSalva();
+   const infoMostrado=infoDia(hoje);
+   const dadosAteReferencia=idx>=0?a.slice(0,idx+1):a;
+   const visaoHistorica=dataSelecionada&&!!infoMostrado&&!infoMostrado.ehHoje;
+   const inputData=document.getElementById('biobelDataReferencia');
+   if(inputData&&!dataSelecionada&&hoje?.dia)inputData.value=chaveAbaParaISO(hoje.dia)||dataISOHoje();
    document.querySelectorAll('.biobel-kpi.kpi-carregando').forEach(c=>c.classList.remove('kpi-carregando'));   // chegou dado real: some o esqueleto
    document.querySelector('.biobel-kpi-grid')?.setAttribute('aria-busy','false');
    // REGRA COMERCIAL BIOBEL: domingos nunca entram em comparativos.
@@ -755,14 +812,14 @@ body.light-mode .biobel-insight-value{color:#172033}
     .slice(-4);
    const total=val(hoje), qtd=nAt(hoje), ticket=qtd?total/qtd:0, l=lider(hoje), x=cfg();
    const metaTotal=typeof getSalesGoal==='function' ? getSalesGoal() : 0;
-   const acumulado=a.reduce((s,d)=>s+val(d),0), pct=metaTotal?(acumulado/metaTotal*100):0, falta=Math.max(0,metaTotal-acumulado);
+   const acumulado=dadosAteReferencia.reduce((s,d)=>s+val(d),0), pct=metaTotal?(acumulado/metaTotal*100):0, falta=Math.max(0,metaTotal-acumulado);
    // Quanto precisa vender por dia = o que falta ÷ (dias úteis DEPOIS de hoje + a fração de hoje que ainda resta).
    // Mesma regra do núcleo (renderAdvancedDashboard): sem domingo e sem feriado marcado em "dias atípicos"; a fração de
    // hoje vem do horário da loja. (Antes: lia o número de um elemento que contém uma FRASE -> NaN -> "1 dia" -> por dia = total.)
    let diasUteisFuturos=0, fracaoHoje=0, mesmoMesPlanilha=true, mesRefPlanilha=0;
    try{
     const mesRef=Number(String(a[0]?.dia||'').split('.')[1]);
-    if(mesRef>0){
+    if(mesRef>0&&!visaoHistorica){
      mesRefPlanilha=mesRef;
      const agM=obterAgoraBrasilia(), ultimoDiaMes=new Date(agM.getFullYear(),mesRef,0).getDate(), mesmoMes=(agM.getMonth()+1===mesRef);
      mesmoMesPlanilha=mesmoMes;
@@ -776,14 +833,14 @@ body.light-mode .biobel-insight-value{color:#172033}
    const metaExtraEl=document.getElementById('kpiMetaExtra');
    const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
    // Planilha sem nenhum dia do mês atual (ex.: só setembro): avisa, em vez de mostrar a meta de OUTUBRO com números de setembro.
-   metaExtraEl.textContent = metaTotal<=0 ? '⏳ Meta aguardando leitura da célula N2.' : !mesmoMesPlanilha ? ('⚠️ Dados de '+NOMES_MES[mesRefPlanilha-1]+': a planilha ainda não tem dias de '+NOMES_MES[obterAgoraBrasilia().getMonth()]+'.') : falta<=0 ? '🎉 Meta batida!' : diasPrecisos>0 ? 'Faltam '+moeda(falta)+' · '+moeda(necessidade)+'/dia' : 'Faltam '+moeda(falta)+' · sem dias úteis restantes';
-   metaExtraEl.title='Base da conta: '+diasUteisFuturos+' dia(s) útil(eis) depois de hoje + '+Math.round(fracaoHoje*100)+'% do expediente de hoje (sem domingos e sem feriados marcados em Análises).';
+   metaExtraEl.textContent = visaoHistorica ? ('📅 Visualização histórica · acumulado até '+(infoMostrado?.data||'')) : metaTotal<=0 ? '⏳ Meta aguardando leitura da célula N2.' : !mesmoMesPlanilha ? ('⚠️ Dados de '+NOMES_MES[mesRefPlanilha-1]+': a planilha ainda não tem dias de '+NOMES_MES[obterAgoraBrasilia().getMonth()]+'.') : falta<=0 ? '🎉 Meta batida!' : diasPrecisos>0 ? 'Faltam '+moeda(falta)+' · '+moeda(necessidade)+'/dia' : 'Faltam '+moeda(falta)+' · sem dias úteis restantes';
+   metaExtraEl.title=visaoHistorica?'Acumulado calculado somente até a data escolhida.':'Base da conta: '+diasUteisFuturos+' dia(s) útil(eis) depois de hoje + '+Math.round(fracaoHoje*100)+'% do expediente de hoje (sem domingos e sem feriados marcados em Análises).';
    document.getElementById('kpiVendaHoje').textContent=moeda(total);
    document.getElementById('kpiVendaHojeSub').textContent=qtd+' atendimento'+(qtd===1?'':'s')+' · ticket '+moeda(ticket);
    document.getElementById('kpiLiderHoje').textContent=l?l.n:'—';
    document.getElementById('kpiLiderHojeSub').textContent=l?moeda(l.v):'Nenhuma venda registrada';
    // Deixa CLARO de que dia são os números (e se hoje ainda não tem lançamento).
-   const infoMostrado=infoDia(hoje), infoUltimo=infoDia(a[a.length-1]), rot=rotuloDia(infoMostrado);
+   const infoUltimo=dataSelecionada?infoMostrado:infoDia(a[a.length-1]), rot=rotuloDia(infoMostrado,dataSelecionada);
    const eV=document.getElementById('kpiVendaHojeLabel'), eL=document.getElementById('kpiLiderHojeLabel');
    if(eV) eV.textContent='🛍️ '+rot.venda;
    if(eL) eL.textContent='🏆 '+rot.lider;
@@ -832,7 +889,7 @@ body.light-mode .biobel-insight-value{color:#172033}
    }
    if(infoUltimo) document.getElementById('kpiMetaSub').textContent+=' · até '+infoUltimo.data;
    const cardV=document.getElementById('kpiVendaHoje')?.parentElement; let aviso=document.getElementById('kpiVendaHojeAviso');
-   if(infoMostrado && !infoMostrado.ehHoje && cardV){
+   if(!dataSelecionada && infoMostrado && !infoMostrado.ehHoje && cardV){
     const ag=typeof window.obterAgoraBrasilia==='function'?window.obterAgoraBrasilia():new Date();
     if(!aviso){aviso=document.createElement('div');aviso.id='kpiVendaHojeAviso';aviso.className='kpi-sub';aviso.style.cssText='color:#fbbf24;font-weight:700;margin-top:4px;';cardV.appendChild(aviso);}
     aviso.textContent='⚠️ Hoje ('+String(ag.getDate()).padStart(2,'0')+'/'+String(ag.getMonth()+1).padStart(2,'0')+') ainda sem vendas lançadas';
@@ -845,7 +902,7 @@ body.light-mode .biobel-insight-value{color:#172033}
     '<tr><td>Atendimentos</td><td>'+qtd+'</td><td>'+qtdOnt+'</td><td>—</td><td>'+(qtd>=x.minimo?'🟢 dentro/acima da faixa':'🔻 abaixo de '+x.minimo)+'</td></tr>'+
     '<tr><td>Ticket médio</td><td>'+moeda(ticket)+'</td><td>'+moeda(qtdOnt?val(ontem)/qtdOnt:0)+'</td><td>—</td><td>—</td></tr>';
    // Mesmo cuidado dos cartões: "Hoje" só se for hoje de verdade; senão diz "Ontem (05/10)" etc.
-   const quemComp=infoMostrado?({hoje:'Hoje',ontem:'Ontem',anteontem:'Anteontem'}[infoMostrado.rel]||('Dia '+infoMostrado.data)):'Hoje';
+   const quemComp=dataSelecionada?('Dia '+(infoMostrado?.data||'')):(infoMostrado?({hoje:'Hoje',ontem:'Ontem',anteontem:'Anteontem'}[infoMostrado.rel]||('Dia '+infoMostrado.data)):'Hoje');
    document.getElementById('kpiComparativoResumo').textContent=(infoMostrado&&!infoMostrado.ehHoje?quemComp+' ('+infoMostrado.data+') ':quemComp+' ')+(total>=media?'acima da média':'abaixo da média');
    const hdrHoje=document.getElementById('kpiComparativoHojeHeader'); if(hdrHoje) hdrHoje.textContent=infoMostrado?(quemComp+' · '+infoMostrado.data):'Hoje';
    const anteriorHeader=document.getElementById('kpiComparativoAnteriorHeader');
@@ -881,7 +938,7 @@ body.light-mode .biobel-insight-value{color:#172033}
    const compLabelEl=document.getElementById('kpiComparativoDestaqueLabel');
    if(compValorEl&&compSubEl){
     const infoAnterior=infoDia(ontem);
-    const rotuloBase=infoMostrado?.ehHoje?'hoje':('dia '+(infoMostrado?.data||'selecionado'));
+    const rotuloBase=dataSelecionada?('dia '+(infoMostrado?.data||'selecionado')):(infoMostrado?.ehHoje?'hoje':('dia '+(infoMostrado?.data||'selecionado')));
     compLabelEl.textContent='📊 '+rotuloBase+' × dia útil anterior';
     if(ontem&&val(ontem)>0){
      const diferenca=total-val(ontem);
@@ -898,7 +955,7 @@ body.light-mode .biobel-insight-value{color:#172033}
    }
    const body=document.getElementById('kpiAlertasBody'), alertas=[];
    // Agrupa todos os dias com horário ausente em um único alerta, evitando linhas repetidas.
-   const diasSemHorario=a.filter(d=>Number(d?.vendasSemHorario)>0);
+   const diasSemHorario=(dataSelecionada?[hoje]:a).filter(d=>Number(d?.vendasSemHorario)>0);
    if(diasSemHorario.length){
     const totalSemHorario=diasSemHorario.reduce((s,d)=>s+Number(d.vendasSemHorario||0),0);
     const datas=diasSemHorario.map(d=>String(d.dia||'—'));
@@ -1395,5 +1452,5 @@ body.light-mode .biobel-insight-value{color:#172033}
  setInterval(atualizarVendaHojeMini,60000);
 })();
 </script>
-<script src="biobel-meta-coletiva.js?v=12.08"></script>
+<script src="biobel-meta-coletiva.js?v=12.09"></script>
 </body></html>

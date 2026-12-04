@@ -1,3 +1,10 @@
+## v12.09 — 04/12/2026
+- 📅 Adicionado seletor de data de referência na Visão Geral, com opção de voltar rapidamente para hoje.
+- 🔎 Indicadores diários passam a consultar o dia selecionado: faturamento, atendimentos, ticket, líder, Top 3, último atendimento, horário de pico, comparativo e alertas do dia.
+- 📈 O acumulado da meta na consulta histórica considera apenas os dias até a data escolhida; a projeção diária de hoje fica desativada nesse modo.
+- 🛡️ A seleção fica salva neste navegador; operações de registro e fechamento de caixa continuam vinculadas à data real.
+- ♻️ Atualizados versionamento e cache para v12.09.
+
 ## v12.08 — 03/12/2026
 - 🕒 Adicionado à Visão Geral o horário de maior movimento, identificado pela quantidade de vendas registradas em cada hora.
 - 📊 Adicionado um resumo do faturamento em comparação com o dia útil anterior, com diferença em reais e percentual; domingos continuam fora da comparação.
