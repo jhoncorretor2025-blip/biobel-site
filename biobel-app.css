@@ -1419,5 +1419,5 @@ body.light-mode .biobel-summary-kpis>div{background:#f7f9fb;border-color:#dce3eb
 .biobel-930-choice-warning{margin-top:10px;font-size:11px;color:#fbbf24;font-weight:800}
 .biobel-930-ok:disabled{cursor:not-allowed;filter:grayscale(.25)}
 
-/* v12.13 — garante que o menu inteiro apareça em notebooks. */
+/* v12.14 — garante que o menu inteiro apareça em notebooks. */
 @media (min-width:761px) and (max-width:1450px){body .biobel-nav-direct-inner{flex-wrap:wrap!important;overflow:visible!important;row-gap:5px!important;}body .biobel-nav-direct-inner a{padding:7px 8px;font-size:11px;}}

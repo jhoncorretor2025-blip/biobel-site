@@ -1,3 +1,7 @@
+## v12.14 — 05/12/2026
+- 🧰 **Validação de versão:** corrigido o verificador automático para consultar o shell ativo (biobel-shell-v1168.js), em vez de uma cópia antiga que não é carregada pelo painel.
+- ♻️ **Cache:** todos os arquivos HTML do painel, scripts e Service Worker alinhados à versão 12.14 após a correção do verificador.
+
 ## v12.13 — 05/12/2026
 - 🧩 **Inicialização da planilha:** removida a chamada duplicada que disparava leituras concorrentes; atualizações automáticas agora são silenciosas e registradas uma única vez.
 - 🗓️ **Páginas locais:** Calendário de postagens, Ideias, Backup e Fornecedores não iniciam leitura do Google Sheets sem necessidade.

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const shell = fs.readFileSync(path.join(root, 'biobel-shell.js'), 'utf8');
+const shell = fs.readFileSync(path.join(root, 'biobel-shell-v1168.js'), 'utf8');
 const match = shell.match(/BIOBEL_VERSION\s*=\s*"([^"]+)"/);
 if (!match) {
   console.error('❌ BIOBEL_VERSION não encontrada no biobel-shell.js');
