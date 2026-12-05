@@ -1,3 +1,7 @@
+## v12.11 — 05/12/2026
+- 🔐 **Login da gerência:** corrigida a comparação da senha digitada (antes o campo era ignorado), com retorno de erro e aviso 10 minutos antes da expiração da sessão.
+- ♻️ Atualizados versão e cache para v12.11.
+
 ## v12.10 — 05/12/2026
 - 🛡️ **Leitura da planilha mais resistente:** trava com limite de 45 segundos, invalidação de respostas atrasadas, liberação dos botões no erro e mensagem clara com nova tentativa.
 - 💵 **Fechamento de caixa:** mostra separadamente vendas totais e dinheiro na gaveta, com a conferência calculada a partir do saldo inicial, vendas em dinheiro, reposições e saídas.

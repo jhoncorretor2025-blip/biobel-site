@@ -2934,7 +2934,8 @@ function fazerLoginAdm(){
  const usuarioEl=document.getElementById('admLoginUser'),senhaEl=document.getElementById('admLoginPass'),erroEl=document.getElementById('admLoginErro');
  if(!usuarioEl||!senhaEl){if(erroEl)erroEl.textContent='Não foi possível abrir o formulário de acesso. Atualize a página.';return;}
  const usuario=(usuarioEl.value||'').trim().toLowerCase(),senha=senhaEl.value||'';
- const encontrado=ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario&&u.senha===(localStorage.getItem('biobel_adm_senha_local_v1')||u.senha));
+ const senhaEsperada=localStorage.getItem('biobel_adm_senha_local_v1')||ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario)?.senha||'';
+ const encontrado=ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario&&senha===senhaEsperada);
  if(!encontrado){try{registrarEventoSegurancaAdm('Tentativa de login malsucedida',usuario||'Usuário não informado');}catch(e){console.warn(e);}if(erroEl)erroEl.textContent='Usuário ou senha incorretos. Confira os dados e tente novamente.';return;}
  try{
   sessionStorage.setItem('biobel_logged_in','yes');sessionStorage.setItem('biobel_adm_autenticado','yes');
