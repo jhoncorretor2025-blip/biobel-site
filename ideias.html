@@ -209,11 +209,11 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
 <script>
 (function(){
  const params=new URLSearchParams(location.search),evento=params.get('evento')||'';
- const criancas=evento.indexOf('dia-das-criancas')===0,black=evento.indexOf('black-friday')===0;
- const nome=criancas?'Dia das Crianças':black?'Black Friday':'próxima campanha';
+ const criancas=evento.indexOf('dia-das-criancas')===0,black=evento.indexOf('black-friday')===0,natal=evento.indexOf('natal-')===0;
+ const nome=criancas?'Dia das Crianças':black?'Black Friday':natal?'Natal':'próxima campanha';
  const titulo=document.getElementById('ideiasTitulo'),intro=document.getElementById('ideiasIntro');
  if(titulo)titulo.textContent='💡 Ideias para '+nome;
- if(intro)intro.textContent=criancas?'Ações rápidas para aproveitar o Dia das Crianças na Biobel: divulgação, presentes, combos e atendimento.':black?'Planeje a Black Friday com ofertas sustentáveis, estoque conferido e divulgação organizada.':'Sugestões práticas para divulgar produtos, movimentar a loja e preparar a próxima data comercial.';
+ if(intro)intro.textContent=criancas?'Ações rápidas para aproveitar o Dia das Crianças na Biobel: divulgação, presentes, combos e atendimento.':black?'Planeje a Black Friday com ofertas sustentáveis, estoque conferido e divulgação organizada.':natal?'Prepare o Natal da Biobel com kits de presente, sugestões por faixa de preço, estoque e divulgação.':'Sugestões práticas para divulgar produtos, movimentar a loja e preparar a próxima data comercial.';
 
  const buscaIdeias=document.getElementById('buscaIdeias');
  const filtroOrcamento=document.getElementById('filtroOrcamento');

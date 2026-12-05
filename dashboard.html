@@ -635,10 +635,15 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
   const hoje=hojeBrasilia();
   const criancas=new Date(hoje.getFullYear(),9,12,12);
   if(diffDias(hoje,criancas)<-1)criancas.setFullYear(criancas.getFullYear()+1);
-  const blackFriday=new Date(hoje.getFullYear(),10,27,12);
-  if(blackFriday<hoje)blackFriday.setFullYear(blackFriday.getFullYear()+1);
-  const ateCriancas=diffDias(hoje,criancas);
-  const posCriancas=diffDias(criancas,hoje);
+  function calcularBlackFriday(ano){
+   const primeiroNovembro=new Date(ano,10,1,12);
+   const primeiraSexta=1+((5-primeiroNovembro.getDay()+7)%7);
+   return new Date(ano,10,primeiraSexta+21,12);
+  }
+  let blackFriday=calcularBlackFriday(hoje.getFullYear());
+  if(blackFriday<hoje)blackFriday=calcularBlackFriday(hoje.getFullYear()+1);
+  const natal=new Date(hoje.getFullYear(),11,25,12),faltaNatal=diffDias(hoje,natal),janelaNatal=faltaNatal>=0&&faltaNatal<=30;
+  const ateCriancas=diffDias(hoje,criancas),posCriancas=diffDias(criancas,hoje);
   const janelaPre=ateCriancas>=0&&ateCriancas<=3;
   const janelaPos=posCriancas>=1&&posCriancas<=5&&hoje.getFullYear()===criancas.getFullYear();
   let evento, titulo, texto, pergunta, resumo;
@@ -655,6 +660,12 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
    texto='O Dia das Crianças passou. Durante estes 5 dias, vamos direcionar a atenção para a Black Friday ('+dataBR(blackFriday)+'), que está a '+falta+' dias.';
    pergunta='Você já começou a planejar ofertas, estoque e divulgação da Black Friday?';
    resumo='Preparar próxima data';
+  }else if(janelaNatal){
+   evento='natal-'+natal.getFullYear();
+   titulo=faltaNatal===0?'🎄 Hoje é Natal!':'🎄 Natal: faltam '+faltaNatal+' dias!';
+   texto='Natal em '+dataBR(natal)+'. Organize presentes, kits, estoque e divulgação para aproveitar a data.';
+   pergunta='Como estão os preparativos de Natal: presentes, kits, estoque e divulgação?';
+   resumo='Preparação de Natal';
   }else{
    evento='black-friday-'+blackFriday.getFullYear();
    const falta=diffDias(hoje,blackFriday);

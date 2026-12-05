@@ -1,3 +1,11 @@
+## v12.10 — 05/12/2026
+- 🛡️ **Leitura da planilha mais resistente:** trava com limite de 45 segundos, invalidação de respostas atrasadas, liberação dos botões no erro e mensagem clara com nova tentativa.
+- 💵 **Fechamento de caixa:** mostra separadamente vendas totais e dinheiro na gaveta, com a conferência calculada a partir do saldo inicial, vendas em dinheiro, reposições e saídas.
+- 🎄 **Calendário comercial:** Natal aparece como próxima data quando está a até 30 dias; Black Friday calculada pela quarta sexta-feira de novembro (26/11/2027).
+- 👥 **Sessão da gerência:** corrigida a checagem da página administrativa, adicionada mensagem antes da expiração e tratamento de falha no botão Entrar.
+- 📐 **Menu desktop:** navegação passa a quebrar em linhas em telas intermediárias, evitando transbordamento.
+- ♻️ Atualizados versão e cache para v12.10.
+
 ## v12.09 — 04/12/2026
 - 📅 Adicionado seletor de data de referência na Visão Geral, com opção de voltar rapidamente para hoje.
 - 🔎 Indicadores diários passam a consultar o dia selecionado: faturamento, atendimentos, ticket, líder, Top 3, último atendimento, horário de pico, comparativo e alertas do dia.
