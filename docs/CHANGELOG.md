@@ -1,3 +1,7 @@
+## v12.12 — 05/12/2026
+- 📅 **Ano automático nas datas:** removido o ano fixo de 2026. Datas sem ano agora usam o ano atual de Brasília e tratam a virada dezembro/janeiro pelo ano mais próximo; datas com ano explícito são preservadas.
+- 🔄 **Versionamento alinhado:** atualizado o cabeçalho dos módulos principais, a versão global, o cache do Service Worker e os parâmetros de atualização dos arquivos HTML para v12.12.
+
 ## v12.11 — 05/12/2026
 - 🔐 **Login da gerência:** corrigida a comparação da senha digitada (antes o campo era ignorado), com retorno de erro e aviso 10 minutos antes da expiração da sessão.
 - ♻️ Atualizados versão e cache para v12.11.
