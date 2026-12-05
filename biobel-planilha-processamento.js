@@ -1,6 +1,6 @@
 /* ============================================================
    BIOBEL — PROCESSAMENTO DE PLANILHAS
-   v12.07 — colunas por cabeçalho, Pix QR Code e compatibilidade entre meses.
+   v12.12 — colunas por cabeçalho, Pix QR Code, compatibilidade entre meses e datas atualizadas.
    Responsabilidade: transformar as linhas de uma aba diária
    em um registro normalizado para daysData.
 
