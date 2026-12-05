@@ -1,4 +1,4 @@
-/* BIOBEL v11.90 — rotina da equipe identificada como CLT e histórico preservado. */
+/* BIOBEL v12.12 — datas com ano dinâmico e virada de ano automática. */
 /* BIOBEL v11.69 — Meta mensal automática: célula N2 da planilha é a fonte oficial. */
 
 
@@ -128,8 +128,24 @@ function attachMoneyMask(id){
 }
 
 function diaComAno(dia){
- if(!dia) return dia;
- return dia+'.2026';
+ if(dia===null||dia===undefined||dia==='') return dia;
+ const texto=String(dia).trim();
+ // Se a data já contém ano explícito, não altera o valor original.
+ if(/\b\d{4}\b/.test(texto)) return texto;
+ const partes=texto.match(/^(\d{1,2})[./-](\d{1,2})$/);
+ const agora=obterAgoraBrasilia();
+ let ano=agora.getFullYear();
+ if(partes){
+  const mes=Number(partes[2]);
+  if(mes>=1&&mes<=12){
+   const diferencaMes=mes-(agora.getMonth()+1);
+   // Escolhe o ano mais próximo da data atual, tratando dezembro/janeiro.
+   if(diferencaMes>6) ano--;
+   else if(diferencaMes< -6) ano++;
+   return partes[1].padStart(2,'0')+'.'+partes[2].padStart(2,'0')+'.'+ano;
+  }
+ }
+ return texto+'.'+ano;
 }
 function normalizarNome(nome){
  if(!nome) return nome;
