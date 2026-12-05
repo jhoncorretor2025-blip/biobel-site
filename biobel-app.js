@@ -692,6 +692,13 @@ function updateSimpleDay(day){
   const fonte=d.closingEncontrado&&d.closingCelula ? ' • lido diretamente da planilha ('+d.closingCelula+')' : ' • fechamento não encontrado na planilha';
   elData.textContent='referente ao dia '+diaComAno(d.dia)+(dow?' ('+dow+')':'')+fonte;
  }
+ const formulaEl=document.getElementById('simpleClosingFormula');
+ if(formulaEl){
+  if(d.fechamentoFormulaDisponivel&&d.fechamentoFormulaDetalhes){
+   const f=d.fechamentoFormulaDetalhes;
+   formulaEl.textContent='Conta da gaveta: '+money(f.saldoInicial)+' + '+money(f.vendasDinheiro)+' + '+money(f.reposicao)+' − '+money(f.retiradaDinheiro)+' − '+money(f.outrasSaidas)+' = '+money(d.fechamentoFormulaValor);
+  }else formulaEl.textContent='Conta detalhada indisponível para este dia; o fechamento exibido é o valor informado na planilha.';
+ }
  updateGoalBanner('simpleGoalBanner',Number(d.sales)||0);
  atualizarBadgeDia('simple',d.dia);
  renderResumoSecundarioCaixa(d.dia);
@@ -2826,7 +2833,7 @@ function alternarMostrarSenhaAdm(){
 // Lista de quem pode entrar na área ADM. Pra adicionar mais uma pessoa, é só colocar
 // mais uma linha aqui — usuário sempre em letras minúsculas.
 const ADM_USUARIOS_VALIDOS = [
- { usuario:'alesandra', senha:'jhonmeulindo', nomeExibicao:'Alesandra', perfil:'master' }
+ { usuario:'alesandra', senha:'jhonmeulindo', nomeExibicao:'Alessandra', perfil:'master' }
 ];
 
 /* ===== Segurança ADM v11.97: perfis, histórico local e sessão limitada ===== */
@@ -2899,7 +2906,7 @@ function renderPerfisSegurancaAdm(){
 /* ===== Sessão administrativa — expiração automática em 2 horas ===== */
 const ADM_SESSAO_MAX_MS = 2 * 60 * 60 * 1000;
 function iniciarTemporizadorSessaoAdm(){
- try{ sessionStorage.setItem('biobel_adm_login_ts', String(Date.now())); }catch(e){}
+ try{sessionStorage.setItem('biobel_adm_login_ts',String(Date.now()));sessionStorage.removeItem('biobel_adm_aviso_expiracao_v1');}catch(e){}
 }
 function sessaoAdmExpirada(){
  const ts=Number(sessionStorage.getItem('biobel_adm_login_ts')||0);
@@ -2915,34 +2922,32 @@ function encerrarSessaoAdmPorTempo(){
  if(erro)erro.textContent='🔒 Sua sessão administrativa expirou após 2 horas. Entre novamente para acessar os dados da empresa.';
 }
 function verificarSessaoAdm(){
- if(document.getElementById('admConteudoWrap')?.style.display!=='none' && sessaoAdmExpirada()){
-  encerrarSessaoAdmPorTempo();
+ const app=document.getElementById('admConteudoWrap');if(!app||app.style.display==='none')return;
+ const ts=Number(sessionStorage.getItem('biobel_adm_login_ts')||0),restante=ADM_SESSAO_MAX_MS-(Date.now()-ts);
+ if(restante<=0){encerrarSessaoAdmPorTempo();return;}
+ const chaveAviso=String(ts);
+ if(restante<=10*60*1000&&sessionStorage.getItem('biobel_adm_aviso_expiracao_v1')!==chaveAviso){
+  sessionStorage.setItem('biobel_adm_aviso_expiracao_v1',chaveAviso);mostrarToast('⏳ Sua sessão da gerência expira em até 10 minutos. Salve o que estiver fazendo.');
  }
 }
 function fazerLoginAdm(){
- const usuario = (document.getElementById('admLoginUser').value||'').trim().toLowerCase();
- const senha = document.getElementById('admLoginPass').value||'';
- const erroEl = document.getElementById('admLoginErro');
- const encontrado = ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario && u.senha===(localStorage.getItem('biobel_adm_senha_local_v1') || u.senha));
- if(encontrado){
-  // Usuário Master: um único login libera o painel normal e toda a área interna.
-  sessionStorage.setItem('biobel_logged_in', 'yes');
-  sessionStorage.setItem('biobel_adm_autenticado', 'yes');
-  sessionStorage.setItem('biobel_adm_usuario_logado', encontrado.nomeExibicao);
-  sessionStorage.setItem('biobel_perfil', encontrado.perfil || 'admin');
-  sessionStorage.setItem('biobel_acesso_total', encontrado.perfil === 'master' ? 'yes' : 'no');
-  iniciarTemporizadorSessaoAdm();
-  registrarEventoSegurancaAdm('Login realizado', encontrado.nomeExibicao);
-  document.getElementById('admLoginUser').value='';
-  document.getElementById('admLoginPass').value='';
-  if(erroEl) erroEl.textContent='';
-  mostrarConteudoAdm();
-  renderPerfisSegurancaAdm();
-  renderHistoricoSegurancaAdm();
-  preencherDadosAdministrador();
- } else {
-  registrarEventoSegurancaAdm('Tentativa de login malsucedida', usuario || 'Usuário não informado');
-  if(erroEl) erroEl.textContent = 'Usuário ou senha incorretos.';
+ const usuarioEl=document.getElementById('admLoginUser'),senhaEl=document.getElementById('admLoginPass'),erroEl=document.getElementById('admLoginErro');
+ if(!usuarioEl||!senhaEl){if(erroEl)erroEl.textContent='Não foi possível abrir o formulário de acesso. Atualize a página.';return;}
+ const usuario=(usuarioEl.value||'').trim().toLowerCase(),senha=senhaEl.value||'';
+ const encontrado=ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario&&u.senha===(localStorage.getItem('biobel_adm_senha_local_v1')||u.senha));
+ if(!encontrado){try{registrarEventoSegurancaAdm('Tentativa de login malsucedida',usuario||'Usuário não informado');}catch(e){console.warn(e);}if(erroEl)erroEl.textContent='Usuário ou senha incorretos. Confira os dados e tente novamente.';return;}
+ try{
+  sessionStorage.setItem('biobel_logged_in','yes');sessionStorage.setItem('biobel_adm_autenticado','yes');
+  sessionStorage.setItem('biobel_adm_usuario_logado',encontrado.nomeExibicao);sessionStorage.setItem('biobel_perfil',encontrado.perfil||'admin');
+  sessionStorage.setItem('biobel_acesso_total',encontrado.perfil==='master'?'yes':'no');
+  iniciarTemporizadorSessaoAdm();registrarEventoSegurancaAdm('Login realizado',encontrado.nomeExibicao);
+  usuarioEl.value='';senhaEl.value='';if(erroEl)erroEl.textContent='';
+  mostrarConteudoAdm();renderPerfisSegurancaAdm();renderHistoricoSegurancaAdm();preencherDadosAdministrador();
+ }catch(err){
+  console.error('Falha ao abrir a área da gerência:',err);
+  ['biobel_logged_in','biobel_adm_autenticado','biobel_adm_usuario_logado','biobel_perfil','biobel_acesso_total','biobel_adm_login_ts'].forEach(k=>sessionStorage.removeItem(k));
+  const login=document.getElementById('admLoginWrap'),conteudo=document.getElementById('admConteudoWrap');if(login)login.style.display='block';if(conteudo)conteudo.style.display='none';
+  if(erroEl)erroEl.textContent='O acesso foi validado, mas não foi possível abrir a área. Atualize a página e tente novamente.';
  }
 }
 setInterval(verificarSessaoAdm, 60 * 1000);
@@ -13539,90 +13544,72 @@ function setPlanilhaLoading(loading,mensagem){
  }
 }
 function atualizarAvisoErroPlanilha(mensagem){
- const faixa=document.getElementById('faixaErroConexao');
- if(!faixa)return;
+ const faixa=document.getElementById('faixaErroConexao');if(!faixa)return;
  const texto=faixa.querySelector('.biobel-faixa-erro-texto');
- if(texto)texto.textContent='🔴 '+(mensagem||'Não foi possível atualizar a planilha.');
+ if(texto)texto.textContent='🔴 '+(mensagem||'Não foi possível atualizar a planilha. Clique em tentar novamente.');
+ faixa.style.display='block';
 }
 
-// ===== Recuperação de leitura Google Sheets (v11.25) =====
-let carregandoPlanilha = false; // evita duas leituras da planilha rodando ao mesmo tempo
-function fetchBiobelComTimeout(url, options={}, timeoutMs=10000){
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),timeoutMs);
+// ===== Recuperação de leitura Google Sheets (v12.10) =====
+let carregandoPlanilha=false,carregandoPlanilhaDesde=0,geracaoLeituraPlanilha=0;
+function fetchBiobelComTimeout(url,options={},timeoutMs=10000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
  return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
 }
 async function loadGoogleSheet(){
  if(carregandoPlanilha){
-  mostrarToast('⏳ Já tem uma leitura em andamento, aguarde ela terminar.');
-  return;
+  if(Date.now()-carregandoPlanilhaDesde<45000){mostrarToast('⏳ A planilha ainda está sendo lida. Aguarde alguns segundos ou tente novamente depois.');return;}
+  console.warn('Biobel: trava de leitura antiga liberada após 45 segundos.');
+  geracaoLeituraPlanilha++;carregandoPlanilha=false;carregandoPlanilhaDesde=0;
  }
- carregandoPlanilha=true;
- let ultimoErro=null;
+ const idLeitura=++geracaoLeituraPlanilha;carregandoPlanilha=true;carregandoPlanilhaDesde=Date.now();
+ const watchdog=setTimeout(()=>{
+  if(idLeitura!==geracaoLeituraPlanilha||!carregandoPlanilha)return;
+  geracaoLeituraPlanilha++;carregandoPlanilha=false;carregandoPlanilhaDesde=0;
+  try{setRefreshButtonsLoading(false);}catch(e){console.warn(e);}
+  try{setPlanilhaLoading(false);}catch(e){console.warn(e);}
+  try{setGoogleStatus('tempo esgotado ao ler a planilha.',false,'error');}catch(e){console.warn(e);}
+  atualizarAvisoErroPlanilha('Não consegui ler a planilha. Clique em “Tentar novamente”.');
+  try{mostrarToast('🔴 A leitura demorou demais e foi interrompida. Você já pode tentar novamente.');}catch(e){console.warn(e);}
+ },45000);
  try{
-  if(window.biobelModulesReady&&typeof window.biobelModulesReady.then==='function'){
-   await Promise.race([
-    window.biobelModulesReady,
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo esgotado ao carregar os módulos do Biobel.')),12000))
-   ]);
-  }
-  const url=getGoogleUrl();
-  const id=extractSpreadsheetId(url);
-  if(!id){
-   return setGoogleStatus('link inválido.',false,'error');
-  }
-  setGoogleStatus('atualizando a planilha...',false,'connecting');
-  setRefreshButtonsLoading(true);
-  // 1) Ponte Apps Script, quando existir. Se falhar, preserva o fallback para XLSX.
+  setPlanilhaLoading(true,'Lendo os dados da planilha...');
+  if(window.biobelModulesReady&&typeof window.biobelModulesReady.then==='function')await Promise.race([window.biobelModulesReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo esgotado ao carregar os módulos do Biobel.')),12000))]);
+  if(idLeitura!==geracaoLeituraPlanilha)return;
+  const url=getGoogleUrl(),id=extractSpreadsheetId(url);if(!id)throw new Error('O link da planilha está inválido. Confira a configuração.');
+  setGoogleStatus('atualizando a planilha...',false,'connecting');setRefreshButtonsLoading(true);
   const proxyUrl=getAppsScriptProxyUrl();
   if(proxyUrl){
    try{
-    const novosDias=await lerPlanilhaViaAppsScript(id,proxyUrl,9000);
-    const found=novosDias.length;
-    daysData=novosDias;
-    salvarUltimaLeituraPlanilha(id,novosDias); window.__biobelSnapshotDe=null;   // guarda a leitura REAL (a função existia, mas ninguém a chamava desde o v11.33)
-    render();
-    window.dispatchEvent(new CustomEvent('biobel:data-updated'));
-    setGoogleStatus('conectado pela ponte. '+found+' dia(s) atualizado(s).',true);
-    verificarEnvioEmailMensal();
-    sugerirProximaPlanilha();
-    tentarEnviarHorarioFechamentoPendente();
-    return;
-   }catch(errProxy){
-    ultimoErro=errProxy;
-    console.warn('Ponte Apps Script falhou. Vou usar leitura direta:',errProxy);
-   }
+    const novosDias=await lerPlanilhaViaAppsScript(id,proxyUrl,9000);if(idLeitura!==geracaoLeituraPlanilha)return;
+    if(!Array.isArray(novosDias)||!novosDias.length)throw new Error('A ponte não retornou dias válidos.');
+    daysData=novosDias;salvarUltimaLeituraPlanilha(id,novosDias);window.__biobelSnapshotDe=null;render();window.dispatchEvent(new CustomEvent('biobel:data-updated'));
+    setGoogleStatus('conectado pela ponte. '+novosDias.length+' dia(s) atualizado(s).',true);
+    const faixa=document.getElementById('faixaErroConexao');if(faixa)faixa.style.display='none';
+    verificarEnvioEmailMensal();sugerirProximaPlanilha();tentarEnviarHorarioFechamentoPendente();return;
+   }catch(errProxy){if(idLeitura!==geracaoLeituraPlanilha)return;console.warn('Ponte Apps Script falhou. Vou usar leitura direta:',errProxy);}
   }
-
-  // 2) Método direto — XLSX, preservando o leitor tradicional do Biobel.
-  const novosDias=await lerPlanilhaDiretaXlsx(id);
-  daysData=novosDias;
-  salvarUltimaLeituraPlanilha(id,novosDias); window.__biobelSnapshotDe=null;
-  render();
-  window.dispatchEvent(new CustomEvent('biobel:data-updated'));
-  setGoogleStatus(
-   proxyUrl
-    ? 'conectado pela leitura direta após falha da ponte. '
-    : 'conectado. '+daysData.length+' dia(s) atualizado(s) às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.',
-   true
-  );
-  verificarEnvioEmailMensal();
-  sugerirProximaPlanilha();
-  tentarEnviarHorarioFechamentoPendente();
+  const novosDias=await lerPlanilhaDiretaXlsx(id);if(idLeitura!==geracaoLeituraPlanilha)return;
+  if(!Array.isArray(novosDias)||!novosDias.length)throw new Error('A leitura não encontrou abas diárias válidas.');
+  daysData=novosDias;salvarUltimaLeituraPlanilha(id,novosDias);window.__biobelSnapshotDe=null;render();window.dispatchEvent(new CustomEvent('biobel:data-updated'));
+  setGoogleStatus(proxyUrl?'conectado pela leitura direta após falha da ponte. ':'conectado. '+daysData.length+' dia(s) atualizado(s) às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.',true);
+  const faixa=document.getElementById('faixaErroConexao');if(faixa)faixa.style.display='none';
+  verificarEnvioEmailMensal();sugerirProximaPlanilha();tentarEnviarHorarioFechamentoPendente();
  }catch(err){
-  ultimoErro=err;
+  if(idLeitura!==geracaoLeituraPlanilha)return;
   console.error('Falha ao atualizar a planilha:',err);
   const temDados=Array.isArray(daysData)&&daysData.length>0;
-  if(temDados){
-   setGoogleStatus('última leitura mantida; nova atualização falhou.',false,'error');
-  }else{
-   setGoogleStatus('não foi possível ler a planilha.',false,'error');
-  }
-  mostrarToast('🔴 Não consegui atualizar a planilha agora. A leitura será tentada novamente automaticamente.');
+  setGoogleStatus(temDados?'última leitura mantida; nova atualização falhou.':'não foi possível ler a planilha.',false,'error');
+  atualizarAvisoErroPlanilha('Não consegui ler a planilha. Confira a conexão e clique em “Tentar novamente”.');
+  try{mostrarToast('🔴 Não consegui ler a planilha. Os outros recursos continuam disponíveis; tente novamente.');}catch(e){console.warn(e);}
  }finally{
-  setRefreshButtonsLoading(false);
-  carregandoPlanilha=false;
-  atualizarNomePlanilhaAtiva();
+  clearTimeout(watchdog);
+  if(idLeitura===geracaoLeituraPlanilha){
+   carregandoPlanilha=false;carregandoPlanilhaDesde=0;
+   try{setRefreshButtonsLoading(false);}catch(e){console.warn('Falha ao restaurar botões:',e);}
+   try{setPlanilhaLoading(false);}catch(e){console.warn('Falha ao ocultar indicador:',e);}
+   try{atualizarNomePlanilhaAtiva();}catch(e){console.warn('Falha ao atualizar nome da planilha:',e);}
+  }
  }
 }
 

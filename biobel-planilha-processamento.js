@@ -60,6 +60,9 @@ function processarLinhasDoDia(sheetName, rows){
  const pagamentos=findPaymentTotals(rows,colunas);
  const initialInfo=extrairValorPorRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('inicio do caixa'));
  const retiradaInfo=extrairValorPorRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('retirada do caixa'));
+ const reposicaoInfo=extrairValorPorRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('reposicao de caixa'));
+ const retiradaDinheiroInfo=extrairRetiradaDinheiroCaixa(rows);
+ const outrasSaidasInfo=extrairValorAoLadoDoRotulo(rows,v=>textoNormalizadoPlanilha(v).includes('total de saida'));
 
  const {dinheiro,debito,credito,pix}=pagamentos;
  const totalPagamentos=dinheiro+debito+credito+pix;
@@ -98,6 +101,9 @@ function processarLinhasDoDia(sheetName, rows){
 
  const fechamentoInfo=extrairFechamentoCaixaDaPlanilha(rows);
  const closing=fechamentoInfo.encontrado ? fechamentoInfo.valor : null;
+ const fechamentoFormulaDetalhes={saldoInicial:Number(initialInfo.valor)||0,vendasDinheiro:Number(dinheiro)||0,reposicao:Number(reposicaoInfo.valor)||0,retiradaDinheiro:Number(retiradaDinheiroInfo.valor)||0,outrasSaidas:Number(outrasSaidasInfo.valor)||0};
+ const fechamentoFormulaValor=fechamentoFormulaDetalhes.saldoInicial+fechamentoFormulaDetalhes.vendasDinheiro+fechamentoFormulaDetalhes.reposicao-fechamentoFormulaDetalhes.retiradaDinheiro-fechamentoFormulaDetalhes.outrasSaidas;
+ const fechamentoFormulaDisponivel=!!(initialInfo.encontrado&&fechamentoInfo.encontrado&&outrasSaidasInfo.encontrado&&Math.abs(fechamentoFormulaValor-Number(closing))<0.02);
 
  const vendedoras=extractSellerTotals(rows,colunas);
  const vendedorasDetalhe=extractSellerDetalhes(rows,colunas);
@@ -130,6 +136,7 @@ function processarLinhasDoDia(sheetName, rows){
   closing,
   closingEncontrado:fechamentoInfo.encontrado,
   closingCelula:fechamentoInfo.celula,
+  fechamentoFormulaDisponivel,fechamentoFormulaValor,fechamentoFormulaDetalhes,
   dinheiro,debito,credito,pix,totalPagamentos,diferencaVendasPagamentos,
   vendedoras,qtdVendas,vendedorasDetalhe,tipoVenda,produtos,horarios,porTurno,porTurnoVend,totalComTurno,genero,
   vendasIndividuais,primeiraVenda,ultimaVenda,horariosVendas,registrosVendas,vendasSemHorario
@@ -422,4 +429,22 @@ function extrairValorPorRotulo(rows, predicado){
   }
  }
  return {encontrado:false,valor:0,celula:null};
+}
+
+function extrairValorAoLadoDoRotulo(rows,predicado){
+ for(let r=0;r<rows.length;r++)for(let c=0;c<(rows[r]?.length||0);c++){
+  if(!predicado(rows[r]?.[c]))continue;
+  for(const dc of [1,-1]){const cc=c+dc,bruto=rows[r]?.[cc];if(cc>=0&&valorPlanilhaPreenchido(bruto))return {encontrado:true,valor:numeroPlanilha(bruto),celula:colunaExcel(cc)+String(r+1)};}
+ }
+ return {encontrado:false,valor:0,celula:null};
+}
+function extrairRetiradaDinheiroCaixa(rows){
+ for(let r=0;r<rows.length;r++)for(let c=0;c<(rows[r]?.length||0);c++){
+  if(!textoNormalizadoPlanilha(rows[r]?.[c]).includes('retirada do caixa'))continue;
+  for(let rr=r+1;rr<=Math.min(r+3,rows.length-2);rr++)for(let cc=c;cc<=Math.min(c+2,(rows[rr]||[]).length-1);cc++){
+   if(normalizarCabecalhoVenda(rows[rr]?.[cc])!=='dinheiro')continue;
+   const bruto=rows[rr+1]?.[cc];return {encontrado:true,valor:valorPlanilhaPreenchido(bruto)?numeroPlanilha(bruto):0};
+  }
+ }
+ return {encontrado:false,valor:0};
 }
