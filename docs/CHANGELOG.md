@@ -1,3 +1,9 @@
+## v12.15 — 05/12/2026
+- 🔐 **Login da gerência:** o botão Entrar agora tem evento próprio, validação de campos vazios e retorno visual em caso de falha.
+- 📋 **Ideias:** os botões de copiar confirmam o sucesso e usam alternativa compatível quando a API de área de transferência não está disponível.
+- 📦 **Produto parado:** adicionada a faixa de 61 a 90 dias e ajustada a opção de mais de 90 dias.
+- ♻️ **Cache e versão:** páginas, scripts e Service Worker alinhados à v12.15.
+
 ## v12.14 — 05/12/2026
 - 🧰 **Validação de versão:** corrigido o verificador automático para consultar o shell ativo (biobel-shell-v1168.js), em vez de uma cópia antiga que não é carregada pelo painel.
 - ♻️ **Cache:** todos os arquivos HTML do painel, scripts e Service Worker alinhados à versão 12.14 após a correção do verificador.

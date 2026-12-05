@@ -1,4 +1,4 @@
-/* BIOBEL v12.14 — inicialização única e correções operacionais. */
+/* BIOBEL v12.15 — inicialização única e correções operacionais. */
 /* BIOBEL v11.69 — Meta mensal automática: célula N2 da planilha é a fonte oficial. */
 
 
@@ -2958,9 +2958,16 @@ function fazerLoginAdm(){
  const usuarioEl=document.getElementById('admLoginUser'),senhaEl=document.getElementById('admLoginPass'),erroEl=document.getElementById('admLoginErro');
  if(!usuarioEl||!senhaEl){if(erroEl)erroEl.textContent='Não foi possível abrir o formulário de acesso. Atualize a página.';return;}
  const usuario=(usuarioEl.value||'').trim().toLowerCase(),senha=senhaEl.value||'';
+ if(erroEl)erroEl.textContent='';
+ if(!usuario||!senha){if(erroEl)erroEl.textContent='Informe o usuário e a senha para entrar.';mostrarToast('⚠️ Informe usuário e senha.');return;}
  const senhaEsperada=localStorage.getItem('biobel_adm_senha_local_v1')||ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario)?.senha||'';
  const encontrado=ADM_USUARIOS_VALIDOS.find(u=>u.usuario===usuario&&senha===senhaEsperada);
- if(!encontrado){try{registrarEventoSegurancaAdm('Tentativa de login malsucedida',usuario||'Usuário não informado');}catch(e){console.warn(e);}if(erroEl)erroEl.textContent='Usuário ou senha incorretos. Confira os dados e tente novamente.';return;}
+ if(!encontrado){
+  try{registrarEventoSegurancaAdm('Tentativa de login malsucedida',usuario||'Usuário não informado');}catch(e){console.warn(e);}
+  if(erroEl)erroEl.textContent='Usuário ou senha incorretos. Confira os dados e tente novamente.';
+  mostrarToast('❌ Não foi possível entrar. Confira usuário e senha.');
+  return;
+ }
  try{
   sessionStorage.setItem('biobel_logged_in','yes');sessionStorage.setItem('biobel_adm_autenticado','yes');
   sessionStorage.setItem('biobel_adm_usuario_logado',encontrado.nomeExibicao);sessionStorage.setItem('biobel_perfil',encontrado.perfil||'admin');
@@ -4414,11 +4421,24 @@ function iniciarProcessoDesligamentoGuiado(){
 }
 
 function initAdmTab(){
+ const botao=document.getElementById('btnEntrarAdm');
+ if(botao&&!botao.dataset.biobelLoginBound){
+  botao.dataset.biobelLoginBound='1';
+  botao.addEventListener('click',function(evento){
+   evento.preventDefault();
+   try{fazerLoginAdm();}catch(err){
+    console.error('Falha no clique de login da gerência:',err);
+    const erro=document.getElementById('admLoginErro');
+    if(erro)erro.textContent='Ocorreu um erro ao validar o acesso. Atualize a página e tente novamente.';
+   }
+  });
+ }
  if(sessionStorage.getItem('biobel_adm_autenticado')==='yes'){
   mostrarConteudoAdm();
- } else {
-  document.getElementById('admLoginWrap').style.display='block';
-  document.getElementById('admConteudoWrap').style.display='none';
+ }else{
+  const login=document.getElementById('admLoginWrap'),conteudo=document.getElementById('admConteudoWrap');
+  if(login)login.style.display='block';
+  if(conteudo)conteudo.style.display='none';
  }
 }
 
@@ -14645,7 +14665,7 @@ let promptDeInstalacaoGuardado=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptDeInstalacaoGuardado=e;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='inline-block';});
 function instalarAppBiobel(){if(!promptDeInstalacaoGuardado)return;promptDeInstalacaoGuardado.prompt();promptDeInstalacaoGuardado.userChoice.then(function(){promptDeInstalacaoGuardado=null;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';});}
 window.addEventListener('appinstalled',function(){const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';try{mostrarToast('✅ Biobel instalado!');}catch(e){}});
-if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.14',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.15',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
 window.addEventListener('load',initPaginaAtiva,{once:true});
 
 /* Marca final: se esta linha não rodou, o shell avisa que o sistema não carregou (ver avisarFalhaCarregamento em biobel-shell.js). */

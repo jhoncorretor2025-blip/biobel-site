@@ -196,10 +196,10 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
    <input id="admLoginPass" type="password" autocomplete="current-password" placeholder="senha" style="padding-right:44px;" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-500" onkeydown="if(event.key==='Enter')fazerLoginAdm()">
    <button type="button" id="btnMostrarSenhaAdm" onclick="alternarMostrarSenhaAdm()" aria-label="Mostrar senha" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#7e92aa;">👁️</button>
   </div>
-  <button type="button" onclick="fazerLoginAdm()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-500 px-4 py-3 rounded-xl font-semibold text-sm">Entrar</button>
+  <button type="button" id="btnEntrarAdm" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-500 px-4 py-3 rounded-xl font-semibold text-sm">Entrar</button>
   <button type="button" onclick="solicitarRecuperacaoSenhaAdm()" style="width:100%;margin-top:10px;background:transparent;border:1px solid #29405e;color:#93c5fd;border-radius:11px;padding:10px;font-size:12px;font-weight:800;cursor:pointer;">Esqueci minha senha</button>
   <div id="admRecuperacaoAviso" role="status" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid #29405e;border-radius:10px;color:#cbd5e1;font-size:11px;line-height:1.5;"></div>
-  <div id="admLoginErro" style="color:#fb7185;font-size:12.5px;margin-top:10px;text-align:center;min-height:16px;"></div>
+  <div id="admLoginErro" role="status" aria-live="polite" style="color:#fb7185;font-size:12.5px;margin-top:10px;text-align:center;min-height:16px;"></div>
  </div>
 
  <div id="admConteudoWrap" style="display:none;">
@@ -974,11 +974,11 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
   </div>
  </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.14"></script>
-<script src="biobel-recognition.js?v=12.14"></script>
-<script src="biobel-planilha-leitura.js?v=12.14"></script>
-<script src="biobel-planilha-processamento.js?v=12.14"></script>
-<script src="biobel-planilha-comparacao.js?v=12.14"></script><script src="biobel-app.js?v=12.14"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.15"></script>
+<script src="biobel-recognition.js?v=12.15"></script>
+<script src="biobel-planilha-leitura.js?v=12.15"></script>
+<script src="biobel-planilha-processamento.js?v=12.15"></script>
+<script src="biobel-planilha-comparacao.js?v=12.15"></script><script src="biobel-app.js?v=12.15"></script><script>
 (function(){
  function cardsFuncionarios(){
   const wrap=document.getElementById('conteudoGrupo-funcionarios');
