@@ -70,7 +70,7 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
 @media(max-width:700px){.ideias-tools{grid-template-columns:1fr}.tool-fields{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-<body data-biobel-page="campanhas" class="min-h-screen text-slate-100">
+<body data-biobel-page="ideias" class="min-h-screen text-slate-100">
 <div id="faixaMensagemProgramada" style="display:none;"></div>
 <div id="tourGuiadoOverlay" style="display:none;"></div>
 <div id="dicaDoDiaOverlay" style="display:none;"></div>
@@ -200,12 +200,12 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
 </main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="biobel-shell-v1168.js?v=12.04"></script>
-<script src="biobel-recognition.js?v=11.95"></script>
-<script src="biobel-planilha-leitura.js?v=11.95"></script>
-<script src="biobel-planilha-processamento.js?v=11.95"></script>
-<script src="biobel-planilha-comparacao.js?v=11.95"></script>
-<script src="biobel-app.js?v=12.03"></script>
+<script src="biobel-shell-v1168.js?v=12.13"></script>
+<script src="biobel-recognition.js?v=12.13"></script>
+<script src="biobel-planilha-leitura.js?v=12.13"></script>
+<script src="biobel-planilha-processamento.js?v=12.13"></script>
+<script src="biobel-planilha-comparacao.js?v=12.13"></script>
+<script src="biobel-app.js?v=12.13"></script>
 <script>
 (function(){
  const params=new URLSearchParams(location.search),evento=params.get('evento')||'';
@@ -321,15 +321,11 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
   if(contadorIdeias)contadorIdeias.textContent=visiveis+' de '+cardsIdeias.length+' ideias encontradas';
   const vazioIdeias=document.getElementById('ideiasSemResultados');if(vazioIdeias)vazioIdeias.hidden=visiveis!==0;
  }
- // Captura o clique no documento para evitar conflito com outros scripts do painel.
- document.addEventListener('click',function(evento){
-  const botao=evento.target.closest('.ideias-toolbar [data-filtro]');
-  if(!botao)return;
-  evento.preventDefault();
-  evento.stopImmediatePropagation();
-  aplicarFiltroIdeias(botao.getAttribute('data-filtro'));
- },true);
- botoesFiltroIdeias.forEach(function(botao){botao.type='button';botao.setAttribute('aria-pressed',botao.classList.contains('active')?'true':'false');});
+ // Cada botão recebe seu próprio evento; o filtro não depende de delegação global.
+ botoesFiltroIdeias.forEach(function(botao){
+  botao.type='button';botao.setAttribute('aria-pressed',botao.classList.contains('active')?'true':'false');
+  botao.addEventListener('click',function(evento){evento.preventDefault();aplicarFiltroIdeias(botao.getAttribute('data-filtro'));});
+ });
  aplicarFiltroIdeias('todas');
  [buscaIdeias,filtroOrcamento,filtroObjetivo].forEach(el=>el?.addEventListener('input',()=>aplicarFiltroIdeias(document.querySelector('.ideias-toolbar .ideias-filter.active')?.dataset.filtro||'todas')));
  [filtroOrcamento,filtroObjetivo].forEach(el=>el?.addEventListener('change',()=>aplicarFiltroIdeias(document.querySelector('.ideias-toolbar .ideias-filter.active')?.dataset.filtro||'todas')));
@@ -393,8 +389,11 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
 <script>
 (function(){
  const ids=["simCustoProduto","simPrecoNormal","simPrecoPromo","simQuantidade","simInvestimento"];
+ const CHAVE_SIMULADOR="biobel_ideias_simulador_v1";
  const byId=id=>document.getElementById(id);
  const brl=n=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(n)||0);
+ function salvarValoresSimulador(){try{const dados={};ids.forEach(id=>{const el=byId(id);if(el)dados[id]=el.value;});localStorage.setItem(CHAVE_SIMULADOR,JSON.stringify(dados));}catch(e){console.warn("Falha ao salvar simulador:",e);}}
+ try{const salvos=JSON.parse(localStorage.getItem(CHAVE_SIMULADOR)||"{}");ids.forEach(id=>{const el=byId(id);if(el&&salvos[id]!==undefined)el.value=salvos[id];});}catch(e){}
  function calc(){
   const cost=Number(byId("simCustoProduto").value),normal=Number(byId("simPrecoNormal").value),promo=Number(byId("simPrecoPromo").value),qty=Math.floor(Number(byId("simQuantidade").value)),investment=Number(byId("simInvestimento").value||0);
   const usedPrice=promo>0?promo:normal;
@@ -413,8 +412,8 @@ body.light-mode .ideias-tools-heading h2{color:#172033}body.light-mode .ideias-t
   else if(net<0){const breakeven=margin>0?Math.ceil(investment/margin):null;notice.textContent="⚠️ O resultado estimado é negativo. "+(breakeven!==null?"Você precisaria vender cerca de "+breakeven+" unidade(s) para cobrir o investimento.":"Com essa margem, a campanha não recupera o investimento.");notice.style.color="#fbbf24";}
   else{const breakeven=investment>0&&margin>0?Math.ceil(investment/margin):0;notice.textContent="✅ Resultado estimado positivo de "+brl(net)+". "+(investment>0?"Ponto de equilíbrio aproximado: "+breakeven+" unidade(s).":"Sem investimento adicional cadastrado.");notice.style.color="#27d7a0";}
  }
- ids.forEach(id=>byId(id)?.addEventListener("input",calc));
- byId("simLimparLucro")?.addEventListener("click",()=>{byId("simCustoProduto").value="";byId("simPrecoNormal").value="";byId("simPrecoPromo").value="";byId("simQuantidade").value="10";byId("simInvestimento").value="0";calc();});
+ ids.forEach(id=>byId(id)?.addEventListener("input",()=>{salvarValoresSimulador();calc();}));
+ byId("simLimparLucro")?.addEventListener("click",()=>{byId("simCustoProduto").value="";byId("simPrecoNormal").value="";byId("simPrecoPromo").value="";byId("simQuantidade").value="10";byId("simInvestimento").value="0";salvarValoresSimulador();calc();});
  calc();
 })();
 </script>

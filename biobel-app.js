@@ -1,4 +1,4 @@
-/* BIOBEL v12.12 — datas com ano dinâmico e virada de ano automática. */
+/* BIOBEL v12.13 — inicialização única e correções operacionais. */
 /* BIOBEL v11.69 — Meta mensal automática: célula N2 da planilha é a fonte oficial. */
 
 
@@ -149,7 +149,9 @@ function diaComAno(dia){
 }
 function normalizarNome(nome){
  if(!nome) return nome;
- return nome.trim().toLowerCase().split(' ').filter(Boolean).map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ');
+ const texto=String(nome).trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+ if(texto==='alesandra') return 'Alessandra';
+ return texto.split(' ').map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ');
 }
 function confirmarBiobel(msg, aoConfirmar){
  const overlay=document.createElement('div');
@@ -1570,6 +1572,12 @@ function initEquipeTab(){
  const assinaturaInput = document.getElementById('equipeAssinaturaInput');
  if(assinaturaInput) assinaturaInput.value = getAssinaturaAtual();
 
+ const agoraEquipe=obterAgoraBrasilia();
+ const inicioEquipe=new Date(agoraEquipe.getFullYear(),agoraEquipe.getMonth(),agoraEquipe.getDate(),12);
+ inicioEquipe.setDate(inicioEquipe.getDate()-((inicioEquipe.getDay()+6)%7));
+ const fimEquipe=new Date(inicioEquipe);fimEquipe.setDate(fimEquipe.getDate()+5);
+ const isoEquipe=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ [['equipeWeekStart',isoEquipe(inicioEquipe)],['equipeWeekEnd',isoEquipe(fimEquipe)]].forEach(([id,valor])=>{const chave='biobel_'+id;if(!localStorage.getItem(chave))localStorage.setItem(chave,valor);});
  const inputs = ['equipeWeekStart','equipeWeekEnd','equipeNomeGabi','equipeNomeDai'];
  inputs.forEach(id=>{
   const el = document.getElementById(id);
@@ -3570,19 +3578,18 @@ function testarDicaDoDia(){
  renderDicaDoDiaPopup(escolhida);
 }
 
-function copiarValorTela(id){
- const el = document.getElementById(id);
- if(!el) return;
- const texto = el.textContent.trim();
- if(navigator.clipboard && navigator.clipboard.writeText){
-  navigator.clipboard.writeText(texto).then(()=>{
-   mostrarToast('✅ Copiado: '+texto);
-  }).catch(()=>{
-   mostrarToast('⚠️ Não copiou sozinho — valor: '+texto);
-  });
- } else {
-  mostrarToast('⚠️ Não copiou sozinho — valor: '+texto);
- }
+async function copiarValorTela(id){
+ const el=document.getElementById(id);if(!el)return;
+ const texto=el.textContent.trim();
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(texto);
+  else{
+   const campo=document.createElement('textarea');campo.value=texto;campo.setAttribute('readonly','');
+   campo.style.position='fixed';campo.style.opacity='0';document.body.appendChild(campo);campo.select();
+   const copiou=document.execCommand('copy');campo.remove();if(!copiou)throw new Error('Cópia não confirmada.');
+  }
+  mostrarToast('✅ Texto copiado para a área de transferência!');
+ }catch(e){mostrarToast('⚠️ Não consegui copiar automaticamente. Selecione e copie: '+texto);}
 }
 
 function copiarChavePix(chave, nome){
@@ -7351,9 +7358,8 @@ function baixarBackupCompleto(){
  a.download = 'biobel-backup-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.appendChild(a);
  a.click();
- document.body.removeChild(a);
- URL.revokeObjectURL(url);
- mostrarToast('✅ Backup baixado com sucesso!');
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1500);
+ mostrarToast('✅ Backup completo preparado para download!');
 }
 
 /* ===== Item 7: Validação de CPF e CNPJ — confere os dígitos verificadores de verdade, não só
@@ -12831,7 +12837,10 @@ function renderDiasSemErroConexao(){
 function setGoogleStatus(msg, ok=false, state){
  const el=document.getElementById('googleStatus');
  if(el) el.innerHTML=`Status: <span class="${ok?'text-emerald-400':'text-slate-400'}">${msg}</span>`;
- updateConnBadge(state || (ok ? 'ok' : 'error'));
+ const estadoFinal=state || (ok ? 'ok' : 'error');
+ updateConnBadge(estadoFinal);
+ const movimento=document.getElementById('atendimentoStatusBadge');
+ if(movimento) movimento.textContent=estadoFinal==='ok'?'🟢 Dados atualizados':estadoFinal==='error'?'🔴 Falha ao atualizar':'🟡 Atualizando...';
  atualizarNomePlanilhaAtiva();
 }
 function extractSpreadsheetId(url){
@@ -13573,9 +13582,10 @@ function fetchBiobelComTimeout(url,options={},timeoutMs=10000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
  return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
 }
-async function loadGoogleSheet(){
+async function loadGoogleSheet(opcoes={}){
+ const silencioso=opcoes?.silencioso===true;
  if(carregandoPlanilha){
-  if(Date.now()-carregandoPlanilhaDesde<45000){mostrarToast('⏳ A planilha ainda está sendo lida. Aguarde alguns segundos ou tente novamente depois.');return;}
+  if(Date.now()-carregandoPlanilhaDesde<45000){if(!silencioso)mostrarToast('⏳ A planilha ainda está sendo lida. Aguarde alguns segundos ou tente novamente depois.');return false;}
   console.warn('Biobel: trava de leitura antiga liberada após 45 segundos.');
   geracaoLeituraPlanilha++;carregandoPlanilha=false;carregandoPlanilhaDesde=0;
  }
@@ -13630,14 +13640,6 @@ async function loadGoogleSheet(){
  }
 }
 
-(function initGoogleConfig(){
- const saved=localStorage.getItem('biobel_google_sheet_url');
- const input=document.getElementById('googleSheetUrl');
- if(saved && input) input.value=saved;
- atualizarNomePlanilhaAtiva();
- startGoogleAutoRefresh();
- setTimeout(loadGoogleSheet,800);
-})();
 /* ===== ALERTA DE HORÁRIO AUSENTE — COLUNA L ===== */
 const HORARIO_AUSENTE_CFG_KEY='biobel_alerta_horario_ausente_v1';
 const HORARIO_AUSENTE_DEFAULTS={habilitado:true,intervaloMin:30,inicio:'09:00',fim:'18:00'};
@@ -13680,20 +13682,22 @@ window.addEventListener('biobel:data-updated',()=>setTimeout(verificarAlertaHora
 setInterval(verificarAlertaHorarioAusente,60000);
 
 function startGoogleAutoRefresh(){
+ if(window.__biobelAutoRefreshConfigurado)return;
+ window.__biobelAutoRefreshConfigurado=true;
  if(googleTimer) clearInterval(googleTimer);
  const page=document.body?.dataset?.biobelPage||'dashboard';
  const intervalo=(page==='dashboard'||page==='caixa')?60000:180000;
- googleTimer=setInterval(()=>{
-  // Não consulte a planilha enquanto a aba estiver oculta: reduz consumo e evita leituras
-  // concorrentes quando o usuário volta ao navegador depois de horas.
-  if(document.visibilityState==='visible') loadGoogleSheet();
- },intervalo);
- // Ao voltar para a aba, atualiza uma vez para recuperar o estado mais recente.
- document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible') loadGoogleSheet();
- });
+ googleTimer=setInterval(()=>{if(document.visibilityState==='visible')loadGoogleSheet({silencioso:true});},intervalo);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadGoogleSheet({silencioso:true});});
 }
 (function initGoogleConfig(){
+ const pagina=document.body?.dataset?.biobelPage||'dashboard';
+ if(['calendarioPostagens','ideias','backup','fornecedores'].includes(pagina)){
+  const selo=document.getElementById('connBadge');if(selo)selo.style.display='none';
+  const faixa=document.getElementById('faixaErroConexao');if(faixa)faixa.style.display='none';
+  setPlanilhaLoading(false);
+  return;
+ }
  const saved=localStorage.getItem('biobel_google_sheet_url');
  const input=document.getElementById('googleSheetUrl');
  if(saved && input) input.value=saved;
@@ -13706,7 +13710,7 @@ function startGoogleAutoRefresh(){
  // Sempre busca a planilha ao abrir a página (usa o link salvo, ou o link padrão da loja),
  // e sempre mantém a atualização automática ligada — mesmo em um computador novo.
  startGoogleAutoRefresh();
- setTimeout(loadGoogleSheet,800);
+ setTimeout(()=>loadGoogleSheet({silencioso:true}),800);
 })();
 
 document.getElementById('fileInput')?.addEventListener('change',async e=>{
@@ -14641,7 +14645,7 @@ let promptDeInstalacaoGuardado=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptDeInstalacaoGuardado=e;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='inline-block';});
 function instalarAppBiobel(){if(!promptDeInstalacaoGuardado)return;promptDeInstalacaoGuardado.prompt();promptDeInstalacaoGuardado.userChoice.then(function(){promptDeInstalacaoGuardado=null;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';});}
 window.addEventListener('appinstalled',function(){const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';try{mostrarToast('✅ Biobel instalado!');}catch(e){}});
-if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=11.77',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.13',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
 window.addEventListener('load',initPaginaAtiva,{once:true});
 
 /* Marca final: se esta linha não rodou, o shell avisa que o sistema não carregou (ver avisarFalhaCarregamento em biobel-shell.js). */

@@ -97,7 +97,7 @@ body.light-mode .backup-status-box{color:#64748b!important}
     <a href="administracao.html" class="backup-link-btn">🤝 Fornecedores</a>
    </div>
   </div>
-  <div id="backupStatusPill" class="backup-status">🟢 Backup disponível</div>
+  <div id="backupStatusPill" class="backup-status">🟢 Pronto para gerar backup</div>
  </section>
 
  <section class="backup-grid">
@@ -138,12 +138,12 @@ body.light-mode .backup-status-box{color:#64748b!important}
  </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="biobel-shell-v1168.js?v=12.12"></script>
-<script src="biobel-recognition.js?v=12.12"></script>
-<script src="biobel-planilha-leitura.js?v=12.12"></script>
-<script src="biobel-planilha-processamento.js?v=12.12"></script>
-<script src="biobel-planilha-comparacao.js?v=12.12"></script>
-<script src="biobel-app.js?v=12.12"></script>
+<script src="biobel-shell-v1168.js?v=12.13"></script>
+<script src="biobel-recognition.js?v=12.13"></script>
+<script src="biobel-planilha-leitura.js?v=12.13"></script>
+<script src="biobel-planilha-processamento.js?v=12.13"></script>
+<script src="biobel-planilha-comparacao.js?v=12.13"></script>
+<script src="biobel-app.js?v=12.13"></script>
 <script>
 (function(){
  const input=document.getElementById('inputArquivoBackupPagina');
@@ -165,7 +165,7 @@ body.light-mode .backup-status-box{color:#64748b!important}
      const quando=new Date(snap.data).toLocaleString('pt-BR');
      const checks=snap.verificacaoDados;
      const protegidos=checks ? Object.values(checks).filter(Boolean).length : 0;
-     local.innerHTML='✅ Último backup automático: <strong style="color:#27d7a0">'+quando+'</strong><br><span style="color:#71839a">Dados críticos presentes: '+protegidos+'/4</span>';
+     local.innerHTML='✅ Último backup automático: <strong style="color:#27d7a0">'+quando+'</strong><br><span style="color:#71839a">Categorias com dados encontrados: '+protegidos+'/4</span>';
     }else local.textContent='Ainda não existe backup automático neste navegador.';
    }
   }

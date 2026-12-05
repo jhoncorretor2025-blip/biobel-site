@@ -1,3 +1,13 @@
+## v12.13 — 05/12/2026
+- 🧩 **Inicialização da planilha:** removida a chamada duplicada que disparava leituras concorrentes; atualizações automáticas agora são silenciosas e registradas uma única vez.
+- 🗓️ **Páginas locais:** Calendário de postagens, Ideias, Backup e Fornecedores não iniciam leitura do Google Sheets sem necessidade.
+- 👥 **Equipe:** datas da semana são preenchidas como segunda a sábado quando ainda não existem datas salvas; checklist informa falhas de gravação.
+- 🧮 **Ideias:** filtros recebem eventos diretos e o simulador preserva os valores digitados neste navegador.
+- 💾 **Backup:** o download mantém a URL temporária pelo tempo necessário para o navegador iniciar o arquivo; rótulos distinguem prontidão do backup e categorias de dados encontradas.
+- 🔎 **Relatórios:** grafias “Alesandra” e “Alessandra” são consolidadas como “Alessandra”.
+- 🧭 **Navegação:** reforçado o ajuste do menu em notebooks; corrigida a identificação da página Ideias.
+- ♻️ **Versão e cache:** scripts, páginas e Service Worker alinhados à v12.13.
+
 ## v12.12 — 05/12/2026
 - 📅 **Ano automático nas datas:** removido o ano fixo de 2026. Datas sem ano agora usam o ano atual de Brasília e tratam a virada dezembro/janeiro pelo ano mais próximo; datas com ano explícito são preservadas.
 - 🔄 **Versionamento alinhado:** atualizado o cabeçalho dos módulos principais, a versão global, o cache do Service Worker e os parâmetros de atualização dos arquivos HTML para v12.12.

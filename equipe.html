@@ -300,11 +300,11 @@
  </div>
 
 </section>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.12"></script>
-<script src="biobel-recognition.js?v=12.12"></script>
-<script src="biobel-planilha-leitura.js?v=12.12"></script>
-<script src="biobel-planilha-processamento.js?v=12.12"></script>
-<script src="biobel-planilha-comparacao.js?v=12.12"></script><script src="biobel-app.js?v=12.12"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="biobel-shell-v1168.js?v=12.13"></script>
+<script src="biobel-recognition.js?v=12.13"></script>
+<script src="biobel-planilha-leitura.js?v=12.13"></script>
+<script src="biobel-planilha-processamento.js?v=12.13"></script>
+<script src="biobel-planilha-comparacao.js?v=12.13"></script><script src="biobel-app.js?v=12.13"></script><script>
 (function(){
  const KEY="biobel_treinamento_nova_funcionaria_v1";
  const TAREFAS=[
@@ -321,7 +321,7 @@
  ];
  const el=id=>document.getElementById(id);
  function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
- function save(arr){try{localStorage.setItem(KEY,JSON.stringify(arr));}catch(e){}}
+ function save(arr){try{localStorage.setItem(KEY,JSON.stringify(arr));return true;}catch(e){console.warn("Falha ao salvar checklist:",e);return false;}}
  function nomeAtual(){const input=el("equipeNomeGabi");return (input&&input.value.trim())||"CLT (nome ainda não cadastrado)";}
  function render(){
   const pessoa=el("biobelTreinamentoPessoa"),lista=el("biobelTreinamentoLista");if(!lista)return;
@@ -332,12 +332,16 @@
   const status=el("biobelTreinamentoEstado");if(status){status.textContent=done===TAREFAS.length?"✅ Treinamento concluído":done>0?"🟡 Em andamento":"⏳ Ainda não iniciado";status.style.color=done===TAREFAS.length?"#27d7a0":done>0?"#fbbf24":"#93a3ba";}
   lista.innerHTML=TAREFAS.map((t,i)=>'<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid #20334d;border-radius:10px;background:rgba(255,255,255,.02);cursor:pointer;"><input type="checkbox" data-biobel-tarefa="'+i+'" '+(estado[i]===true?"checked":"")+' style="margin-top:3px;accent-color:#27d7a0;width:15px;height:15px;flex-shrink:0;"><span style="font-size:12px;line-height:1.5;color:#dce5f2;">'+t+'</span></label>').join("");
   lista.querySelectorAll("input[data-biobel-tarefa]").forEach(input=>input.addEventListener("change",()=>{
-   const novos=load();novos[Number(input.dataset.biobelTarefa)]=input.checked;save(novos);render();
+   const novos=load();novos[Number(input.dataset.biobelTarefa)]=input.checked;
+   if(!save(novos)){input.checked=!input.checked;if(typeof mostrarToast==="function")mostrarToast("⚠️ Não consegui salvar esta marcação neste navegador.");return;}
+   render();
   }));
  }
- window.reiniciarChecklistTreinamentoBiobel=function(){
-  if(!window.confirm("Reiniciar o checklist para uma nova funcionária? As marcações atuais serão apagadas."))return;
+ window.reiniciarChecklistTreinamentoBiobel=async function(){
+  const confirmar=typeof confirmarBiobelAsync==="function"?await confirmarBiobelAsync("Reiniciar o checklist para uma nova funcionária? As marcações atuais serão apagadas."):window.confirm("Reiniciar o checklist para uma nova funcionária? As marcações atuais serão apagadas.");
+  if(!confirmar)return;
   localStorage.removeItem(KEY);render();
+  if(typeof mostrarToast==="function")mostrarToast("✅ Checklist reiniciado para um novo treinamento.");
  };
  const nomeInput=el("equipeNomeGabi");if(nomeInput)nomeInput.addEventListener("input",()=>{const p=el("biobelTreinamentoPessoa");if(p)p.textContent=nomeAtual();});
  window.addEventListener("storage",e=>{if(e.key===KEY)render();});
