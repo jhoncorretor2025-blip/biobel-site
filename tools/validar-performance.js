@@ -34,8 +34,8 @@ assert.match(source,/if\(typeof Chart==='undefined'\)[\s\S]{0,180}window\.biobel
 const pages=['dashboard.html','operacao.html','equipe.html','vendas.html','analises.html','alertas.html','config.html','administracao.html','administracao/fornecedor.html','backup.html'];
 for(const page of pages){
  const html=read(page);
- assert.ok(html.includes('biobel-vendor-loader.js?v=12.18'),page+' precisa carregar o vendor loader.');
- assert.ok(html.includes('biobel-app.min.js?v=12.18'),page+' precisa carregar o núcleo minificado.');
+ assert.ok(html.includes('biobel-vendor-loader.js?v=12.19'),page+' precisa carregar o vendor loader.');
+ assert.ok(html.includes('biobel-app.min.js?v=12.19'),page+' precisa carregar o núcleo minificado.');
  assert.ok(!/xlsx\.full\.min\.js|chart\.umd\.min\.js/.test(html),page+' não pode carregar XLSX/Chart.js diretamente.');
  const srcs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
  const base=page.startsWith('administracao/')?'../':'';
