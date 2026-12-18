@@ -28,3 +28,14 @@
 - Adicionado botão secundário “Fale conosco” com link de conversa do perfil; pedidos da sacola continuam direcionados ao WhatsApp (51) 3488-2810.
 - Ajustado novamente o enquadramento das fotos Siàge e Ana Glow; mantidos os arquivos originais e nenhum produto/preço/depoimento novo.
 - Atualizados os identificadores de versão dos recursos públicos para 1.0.3.
+
+
+## v1.0.4 — 18/12/2026
+- Reenquadramento da foto Combo Siàge para priorizar os três produtos e retirar do quadro as faixas promocionais/textuais da imagem original.
+- Foto Ana Glow com quadro vertical mais alto e recorte deslocado para o frasco, reduzindo a presença das faixas e do item secundário; fundo branco mantido.
+- TRUSS ampliada no card e no detalhe, preservando o modo contain.
+- Seção “Explore por marca” agora é gerada automaticamente com todas as marcas presentes no produtos.json, sem lista fixa.
+- Logo do cabeçalho ampliado e com mistura de fundo para reduzir o retângulo rosa.
+- Ícones coloridos substituídos por marcadores numéricos uniformes.
+- Foto do hero reenquadrada para dar maior destaque à fachada Biobel.
+- Recursos públicos atualizados para v1.0.4.

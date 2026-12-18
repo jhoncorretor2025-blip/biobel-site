@@ -31,7 +31,7 @@
 @media(max-width:700px){.header-tools .search-box{width:auto;flex:1;min-width:0}.google-review-card{align-items:flex-start;flex-wrap:wrap;padding:20px}.google-review-card .btn{margin-left:0;width:100%}}
 @media(max-width:390px){.header-tools .search-box input{font-size:.82rem}.product-image img.photo-siage{object-position:center 52%}.product-image img.photo-ana-glow{object-position:center 50%}}
 
-/* v1.0.3 — reforço visual do VIP, prova social e recorte de fotos */
+/* v1.0.4 — reforço visual do VIP, prova social e recorte de fotos */
 .social-proof{display:inline-flex;align-items:center;gap:6px;margin:2px 0 14px;padding:8px 13px;border-radius:99px;background:#fff3f5;border:1px solid var(--line);color:var(--marsala);font-size:.88rem;font-weight:700}
 .social-proof strong{font-size:1rem}
 .vip-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:8px;margin-bottom:28px;padding:24px 28px;border:1px solid #efd5dc;border-radius:22px;background:linear-gradient(110deg,#fff0f3,#fffaf6);box-shadow:var(--shadow)}
@@ -46,3 +46,21 @@
 .product-image img.photo-ana-glow{object-position:center 56%;transform:scale(1.06)}
 .detail-layout img.photo-ana-glow{object-position:center 56%;transform:scale(1.04)}
 @media(max-width:700px){.vip-banner{align-items:stretch;flex-direction:column;padding:20px}.vip-btn{width:100%}}
+
+/* v1.0.4 — apresentação limpa dos produtos e refinamento visual */
+.site-header .brand img{width:116px;height:68px;object-fit:contain;mix-blend-mode:multiply;filter:contrast(1.08);background:transparent}
+.header-main{min-height:86px}
+.hero-photo img{object-position:62% center}
+.product-image{aspect-ratio:1/1;background:#fff;overflow:hidden;padding:10px}
+.product-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+.product-image img.photo-siage{object-fit:cover;object-position:50% 51%;padding:0;transform:none}
+.product-image:has(img.photo-ana-glow){aspect-ratio:0.62;background:#fff;padding:0}
+.product-image img.photo-ana-glow{object-fit:cover;object-position:44% 49%;padding:0;transform:scale(1.18);transform-origin:44% 49%}
+.product-image img.photo-truss{object-fit:contain;padding:5px;transform:scale(1.22)}
+.detail-layout img.photo-siage{width:100%;height:100%;object-fit:cover;object-position:50% 51%;padding:0;transform:none}
+.detail-layout img.photo-ana-glow{width:100%;height:100%;object-fit:cover;object-position:44% 49%;padding:0;transform:scale(1.12);transform-origin:44% 49%}
+.detail-layout img.photo-truss{object-fit:contain;padding:4px;transform:scale(1.22)}
+.info-grid article>span.info-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f8e9ed;color:var(--marsala);font-size:.78rem;font-weight:900;letter-spacing:.06em;line-height:1}
+.brand-chips button{background:#fff;border:1px solid var(--line);color:var(--marsala);border-radius:99px;padding:11px 17px;font-weight:800;transition:background .18s,border-color .18s}
+.brand-chips button:hover,.brand-chips button.active{background:var(--marsala);border-color:var(--marsala);color:#fff}
+@media(max-width:700px){.site-header .brand img{width:102px;height:60px}.header-main{min-height:70px}.product-image:has(img.photo-ana-glow){aspect-ratio:.68}}
