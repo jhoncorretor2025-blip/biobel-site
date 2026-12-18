@@ -1435,3 +1435,6 @@ body.light-mode .biobel-summary-kpis>div{background:#f7f9fb;border-color:#dce3eb
 }
 
 .biobel-header-more-menu #indicadorUltimoSalvamento:empty,.biobel-header-more-menu #nomePlanilhaAtivaHeader:empty{display:none!important}
+
+.biobel-header-tools #indicadorUltimoSalvamento{display:flex!important;align-items:center;min-height:36px;max-width:210px;padding:5px 8px;border:1px solid rgba(39,215,160,.22);border-radius:8px;color:#27d7a0!important;font-size:12px!important;white-space:normal!important}
+.biobel-header-tools #indicadorUltimoSalvamento:empty{display:none!important}
