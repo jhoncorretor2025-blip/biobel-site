@@ -1,3 +1,10 @@
+## v12.19 — 18/12/2026
+- 🧾 **Proveniência:** painel de integridade informa ID da planilha, abas/dias identificáveis, horário da última leitura e versão do sistema; sinaliza explicitamente quando o total oficial não pode ser reconciliado a partir do snapshot disponível.
+- 🗑️ **Lixeira e auditoria:** registro local de alterações/exclusões com horário, ator de sessão quando disponível, valor anterior e desfazer por até 30 dias; exclusão é cancelada se não for possível registrar a cópia na lixeira.
+- 💾 **IndexedDB:** banco versionado v1 recebe cópia automática em transações por lotes; localStorage permanece intacto, ativo e como fonte primária nesta etapa reversível.
+- 📶 **Offline:** Service Worker v12.19 usa allowlist de rotas, armazena somente respostas same-origin HTTP 200 basic, apresenta aviso de nova versão e indicador online/offline.
+- 🛡️ **Compatibilidade:** módulo aditivo carregado pelo shell, sem bloquear o núcleo legado se falhar; cache-busting alinhado em todas as páginas validadas pelo workflow.
+
 ## v12.18 — 18/12/2026
 - 🧭 **Cabeçalho compartilhado:** busca, upload Excel/CSV e status de conexão permanecem visíveis; backup, versão, status de salvamento, planilha ativa, fonte, tema, modo compacto, tour e saída ficam em menu textual "Mais opções".
 - 📱 **Mobile:** alvos de toque mínimos de 44 px, texto auxiliar de pelo menos 12 px, tabelas com rolagem horizontal indicada e primeira coluna fixa, sem reescrever os dados.
