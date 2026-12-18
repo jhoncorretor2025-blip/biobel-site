@@ -64,3 +64,13 @@
 - Aplicado enquadramento 1:1 com fundo claro e object-fit: contain nos cards e modal, sem recortar a imagem.
 - Nenhum produto ou preço foi criado ou alterado.
 - Atualizados os identificadores de cache e versão para v1.0.7.
+
+
+## v1.0.8 — 17/12/2026
+- 💰 Cards, modal e sacola: desconto calculado apenas quando o preço antigo é maior que o atual; preço antigo riscado, selo percentual e economia total da sacola.
+- 💳 Incluído suporte opcional ao campo `precoPix`; o preço no Pix só aparece quando houver valor numérico cadastrado.
+- 📅 Incluído o campo opcional `validadeOferta` no catálogo. Todos os registros ficaram sem data (`null`) porque nenhuma validade foi confirmada pela loja.
+- ⭐ Criada a seção “O que nossas clientes dizem” com os quatro comentários públicos fornecidos, atribuídos como “Cliente no Instagram”, além dos links para avaliações do Google.
+- 🔎 SEO: title/description locais, Open Graph, Twitter Card, dados estruturados Store, sitemap, robots e textos alternativos descritivos para as fotos dos produtos.
+- 🧾 Mantidos os 9 produtos, preços, condições existentes, selo +5 mil seguidoras e frase dos 15 anos; nenhuma condição Pix/cartão/parcelamento ou avaliação Google foi inventada.
+- ♻️ Atualizados os identificadores de cache e versão para v1.0.8.

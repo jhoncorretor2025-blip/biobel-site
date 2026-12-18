@@ -15,7 +15,8 @@
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Oferta da semana",
     "condicaoPreco": "no Pix",
-    "imagemClasse": "siage"
+    "imagemClasse": "siage",
+    "validadeOferta": null
   },
   {
     "id": "protetor-termico-ana-glow",
@@ -32,7 +33,8 @@
     "estoque": "Consulte disponibilidade pelo WhatsApp.",
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Oferta da semana",
-    "imagemClasse": "ana-glow"
+    "imagemClasse": "ana-glow",
+    "validadeOferta": null
   },
   {
     "id": "truss-uso-obrigatorio",
@@ -49,7 +51,8 @@
     "estoque": "Consulte disponibilidade pelo WhatsApp.",
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Destaque",
-    "imagemClasse": "truss"
+    "imagemClasse": "truss",
+    "validadeOferta": null
   },
   {
     "id": "beach-waves-truss",
@@ -70,7 +73,8 @@
     "novidade": true,
     "somenteConsulta": false,
     "postInstagram": "https://www.instagram.com/p/DhBPiD1EVd7/",
-    "imagemClasse": "beach-waves"
+    "imagemClasse": "beach-waves",
+    "validadeOferta": null
   },
   {
     "id": "combo-hidra-mais-bronze-body-splash",
@@ -91,7 +95,8 @@
     "novidade": true,
     "somenteConsulta": false,
     "postInstagram": "https://www.instagram.com/p/DhBLFuGkZtJ/",
-    "imagemClasse": "combo-bronze"
+    "imagemClasse": "combo-bronze",
+    "validadeOferta": null
   },
   {
     "id": "kit-malbec-presente",
@@ -111,7 +116,8 @@
     "novidade": true,
     "somenteConsulta": false,
     "postInstagram": "https://www.instagram.com/p/DhA5hhxR02K/",
-    "imagemClasse": "kit-malbec"
+    "imagemClasse": "kit-malbec",
+    "validadeOferta": null
   },
   {
     "id": "kiss-me-cabernet-eudora",
@@ -131,7 +137,8 @@
     "novidade": true,
     "somenteConsulta": false,
     "postInstagram": "https://www.instagram.com/p/DhA4JeMRBTw/",
-    "imagemClasse": "kiss-me-cabernet"
+    "imagemClasse": "kiss-me-cabernet",
+    "validadeOferta": null
   },
   {
     "id": "presentes-masculinos-natal",
@@ -154,7 +161,8 @@
     "somenteConsulta": true,
     "condicaoPreco": "a partir de R$ 29,99 · até R$ 100,00",
     "postInstagram": "https://www.instagram.com/p/DhDfEppEUUi/",
-    "imagemClasse": "presentes-masculinos"
+    "imagemClasse": "presentes-masculinos",
+    "validadeOferta": null
   },
   {
     "id": "lembrancinhas-natal",
@@ -177,6 +185,7 @@
     "somenteConsulta": true,
     "condicaoPreco": "a partir de R$ 19,99 · opções até R$ 29,99",
     "postInstagram": "https://www.instagram.com/p/Dg-vhHQkfZP/",
-    "imagemClasse": "lembrancinhas"
+    "imagemClasse": "lembrancinhas",
+    "validadeOferta": null
   }
 ]
