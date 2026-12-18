@@ -1,3 +1,11 @@
+## v12.18 — 18/12/2026
+- 🧭 **Cabeçalho compartilhado:** busca, upload Excel/CSV e status de conexão permanecem visíveis; backup, versão, status de salvamento, planilha ativa, fonte, tema, modo compacto, tour e saída ficam em menu textual "Mais opções".
+- 📱 **Mobile:** alvos de toque mínimos de 44 px, texto auxiliar de pelo menos 12 px, tabelas com rolagem horizontal indicada e primeira coluna fixa, sem reescrever os dados.
+- ♿ **Acessibilidade:** foco visível global, respeito a prefers-reduced-motion e plugin Chart.js que expõe resumo textual e tabela com categorias, séries e valores dos gráficos.
+- 🔎 **Filtros de fornecedores:** chips removíveis, botão "Limpar tudo", contagem de resultados, estado vazio orientado e persistência de busca/filtro por aba durante a sessão via sessionStorage.
+- 🛡️ **Compatibilidade:** preservados os IDs usados pelo app, o input de upload, os handlers existentes, os dados e as chaves de salvamento; cache do Service Worker atualizado.
+- 🧪 **QA:** testes automatizados para estrutura do cabeçalho, filtro, resumo de gráficos, foco, movimento reduzido e validação de páginas.
+
 ## v12.17 — 18/12/2026
 - ⚡ **XLSX sob demanda:** a biblioteca só é baixada ao importar/exportar arquivos Excel ou quando a leitura/comparação precisa do fallback XLSX; os caminhos Google Visualization e Apps Script continuam sem depender dela.
 - 📊 **Chart.js sob demanda:** o carregador verifica se a página contém gráficos e solicita a biblioteca somente nesses casos; a inicialização do painel aguarda a disponibilidade para não tentar desenhar antes do carregamento.
