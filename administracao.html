@@ -1149,7 +1149,7 @@ renderPlanejamentoGastosSemanais();
   atualizarExecutivo();
   const obs=new MutationObserver(atualizarExecutivo);
   ['admFaturamentoResumo','admTotalGastosGeral','admLucroEstimado'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true});});
-  setInterval(atualizarExecutivo,3000);
+  window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(atualizarExecutivo,3000):setInterval(atualizarExecutivo,3000);
  }
  setTimeout(iniciar,800);
 })();
