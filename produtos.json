@@ -14,7 +14,8 @@
     "estoque": "Consulte disponibilidade pelo WhatsApp.",
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Oferta da semana",
-    "condicaoPreco": "no Pix"
+    "condicaoPreco": "no Pix",
+    "imagemClasse": "siage"
   },
   {
     "id": "protetor-termico-ana-glow",
@@ -30,7 +31,8 @@
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
     "estoque": "Consulte disponibilidade pelo WhatsApp.",
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
-    "selo": "Oferta da semana"
+    "selo": "Oferta da semana",
+    "imagemClasse": "ana-glow"
   },
   {
     "id": "truss-uso-obrigatorio",
@@ -46,6 +48,7 @@
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
     "estoque": "Consulte disponibilidade pelo WhatsApp.",
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
-    "selo": "Destaque"
+    "selo": "Destaque",
+    "imagemClasse": "truss"
   }
 ]

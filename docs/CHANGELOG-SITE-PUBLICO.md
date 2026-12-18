@@ -1,4 +1,12 @@
 # Changelog — Site público Biobel
+## v1.0.2 — 18/12/2026
+- Cache-busting com query de versão nos CSS, JS e JSON, metatags de revalidação e versão pública atualizada.
+- Enquadramento individual das imagens de Siàge, Ana Glow e TRUSS, sem trocar por fotos de produtos não existentes no acervo.
+- Seção de avaliações substituída por convite para avaliar a Biobel no Google; removido texto de rascunho.
+- Placeholder da busca do cabeçalho encurtado e largura ajustada para desktop.
+- Botão Detalhes disponível também no cartão TRUSS sem preço, mantendo consulta pelo WhatsApp.
+- Documentação de cadastro futuro de produtos sem adicionar itens fictícios.
+
 ## v1.0.1 — 17/12/2026
 - Ajuste de precisão do subtotal estimado da sacola e preservação da condição publicada “no Pix” no Combo Siàge.
 - Revisão dos testes de ordenação A–Z.
