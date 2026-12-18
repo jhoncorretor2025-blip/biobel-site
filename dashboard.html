@@ -1423,7 +1423,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
  if(btn)btn.addEventListener('click',function(){try{localStorage.setItem(KEY_ONLINE,incluirOnline()?'0':'1');}catch(e){}atualizar();});
  window.addEventListener('biobel:data-updated',()=>setTimeout(atualizar,350));
  window.addEventListener('storage',e=>{if(e.key===KEY||e.key===KEY_ONLINE||e.key===KEY_MES)atualizar();});
- setTimeout(atualizar,1400);setInterval(atualizar,60000);
+ Promise.resolve(window.biobelChartsReady).then(()=>setTimeout(atualizar,1400));window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(atualizar,60000):setInterval(atualizar,60000);
 })();
 </script>
 <script>
