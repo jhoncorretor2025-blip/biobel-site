@@ -45,7 +45,7 @@ for(const page of pages){
 async function testWithoutCanvas(){
  const added=[];
  const win={};
- const doc={readyState:'complete',querySelector:()=>null,head:{appendChild:s=>added.push(s)},addEventListener(){}};
+ const doc={readyState:'complete',querySelector:()=>null,createElement:()=>({}),head:{appendChild:s=>added.push(s)},addEventListener(){}};
  vm.runInNewContext(loader,{window:win,document:doc,Promise,console:{warn(){}}});
  assert.equal(await win.biobelChartsReady,null,'Página sem canvas não deve baixar Chart.js.');
  assert.equal(added.length,0,'Nenhuma biblioteca deve baixar antes de uma ação explícita.');
@@ -61,7 +61,7 @@ async function testWithCanvas(){
  const added=[];
  let domReady=null;
  const win={};
- const doc={readyState:'loading',querySelector:()=>({tagName:'CANVAS'}),head:{appendChild:s=>added.push(s)},addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')domReady=fn;}};
+ const doc={readyState:'loading',querySelector:()=>({tagName:'CANVAS'}),createElement:()=>({}),head:{appendChild:s=>added.push(s)},addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')domReady=fn;}};
  vm.runInNewContext(loader,{window:win,document:doc,Promise,console:{warn(){}}});
  assert.equal(added.length,0,'Chart.js não deve bloquear a análise HTML.');
  domReady();
