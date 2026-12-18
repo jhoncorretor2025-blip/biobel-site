@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://jhoncorretor2025-blip.github.io/biobel-site/sitemap.xml

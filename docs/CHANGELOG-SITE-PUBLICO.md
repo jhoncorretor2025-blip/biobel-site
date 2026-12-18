@@ -74,3 +74,17 @@
 - 🔎 SEO: title/description locais, Open Graph, Twitter Card, dados estruturados Store, sitemap, robots e textos alternativos descritivos para as fotos dos produtos.
 - 🧾 Mantidos os 9 produtos, preços, condições existentes, selo +5 mil seguidoras e frase dos 15 anos; nenhuma condição Pix/cartão/parcelamento ou avaliação Google foi inventada.
 - ♻️ Atualizados os identificadores de cache e versão para v1.0.8.
+
+
+## v1.0.9 — 18/12/2026
+- ♿ Menu mobile com aria-controls/expanded, rótulo dinâmico Abrir/Fechar, alvos de toque ampliados e fechamento ao navegar.
+- 📱 Cabeçalho sticky mobile compacto; âncoras compensadas pela altura do cabeçalho.
+- 🔒 Sacola e modal inertes quando fechados; foco inicial, trap Tab/Shift+Tab, Escape, retorno de foco e bloqueio da rolagem do fundo.
+- ✕ Botão fechar do modal sticky; sacola com controles de quantidade de 44px e botão explícito Remover por item.
+- 👆 Alvos de toque ampliados para menu, filtros, marcas, quantidade, ações de produto e barra inferior; imagem do card virou botão acessível com nome do produto.
+- 🔎 Busca do cabeçalho rola para o catálogo e atualiza a contagem; atalho Buscar da barra inferior não abre o teclado.
+- 🧰 Filtros recolhíveis no mobile, sem truncar rótulos e opções.
+- 📐 Cards em uma coluna até 390px; exceção de imagem Ana Glow corrigida no mobile.
+- 🍏 Barra inferior, sacola e toast respeitam safe-area; toast responsivo; proteção contra overflow horizontal.
+- 🎨 Foco visível, contraste reforçado e suporte a prefers-reduced-motion.
+- 🧪 CSS, HTML e JS versionados para v1.0.9; catálogo de 9 produtos, preços e WhatsApp preservados.
