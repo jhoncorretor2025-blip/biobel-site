@@ -42,3 +42,34 @@ console.log('PASSOU: 44px, textos mobile, primeira coluna fixa, foco e movimento
 console.log('PASSOU: resumo textual e tabela acessível nos gráficos Chart.js.');
 console.log('PASSOU: chips removíveis, limpar, contagem, estado vazio e persistência por sessão.');
 console.log('BIOBEL QA UX V12.18 APROVADO.');
+
+class FakeElement{
+ constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.style={};this.id='';this.className='';this.parentNode=null;this.textContent='';}
+ appendChild(child){child.parentNode=this;this.children.push(child);if(child.id)registry[child.id]=child;return child;}
+ replaceChildren(){this.children=[];}
+ setAttribute(k,v){this.attributes[k]=v;}
+ querySelector(tag){tag=tag.toUpperCase();const walk=node=>{for(const child of node.children||[]){if(child.tagName===tag)return child;const found=walk(child);if(found)return found;}return null;};return walk(this);}
+ insertAdjacentElement(_where,el){this.appendChild(el);}
+}
+const registry={};
+async function testChartSummary(){
+ const canvas=new FakeElement('canvas');canvas.id='graficoTeste';canvas.setAttribute=FakeElement.prototype.setAttribute;
+ const anchor=new FakeElement('div');anchor.appendChild(canvas);
+ let ready=null;const scripts=[];const win={};
+ const doc={readyState:'loading',querySelector:()=>canvas,createElement:tag=>new FakeElement(tag),getElementById:id=>registry[id]||null,head:{appendChild:s=>scripts.push(s)},addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')ready=fn;}};
+ vm.runInNewContext(loader,{window:win,document:doc,Promise,console:{warn(){}}});
+ ready();
+ const Chart=function Chart(){};let plugin=null;Chart.register=p=>{plugin=p;};
+ win.Chart=Chart;scripts[0].onload();await win.biobelChartsReady;
+ assert.ok(plugin,'Plugin de acessibilidade precisa ser registrado no Chart.js.');
+ plugin.afterRender({canvas,data:{labels:['Janeiro','Fevereiro'],datasets:[{label:'Vendas',data:[120,180]},{label:'Atendimentos',data:[12,18]}]}});
+ const summary=doc.getElementById('graficoTeste-resumo-dados');
+ assert.ok(summary,'Resumo textual precisa ser criado ao lado do gráfico.');
+ const table=summary.querySelector('table');
+ assert.ok(table,'Resumo precisa conter tabela HTML.');
+ assert.equal(table.children[0].children[0].children.length,3,'Tabela deve conter categoria e as duas séries nomeadas.');
+ assert.equal(table.children[1].children.length,2,'Tabela deve conter uma linha por categoria.');
+ assert.equal(canvas.attributes['aria-describedby'],'graficoTeste-resumo-dados','Canvas deve apontar para o resumo acessível.');
+ console.log('PASSOU: plugin Chart.js gera tabela de dados e associação aria-describedby.');
+}
+testChartSummary().catch(error=>{console.error(error);process.exit(1);});
