@@ -1,5 +1,5 @@
 /* Biobel — shell compartilhado. v12.12 */
-const BIOBEL_VERSION="v12.18";
+const BIOBEL_VERSION="v12.19";
 (function(){
 "use strict";
 const PAGES={dashboard:"dashboard.html",calendarioPostagens:"calendario-postagens.html",caixa:"operacao.html",equipe:"equipe.html",campanhas:"vendas.html",ideias:"ideias.html",info:"analises.html",alertas:"alertas.html",config:"config.html",adm:"administracao.html",backup:"backup.html"};
@@ -188,4 +188,5 @@ function avisarFalhaCarregamento(){
 }
 window.addEventListener("load",()=>setTimeout(avisarFalhaCarregamento,6000));
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",montar,{once:true});else montar();
+(function(){const s=document.createElement('script');s.src=(document.body?.dataset?.biobelRoot||'./')+'biobel-governanca.js?v=12.19';s.async=true;s.onerror=()=>console.warn('[Biobel] Governança indisponível; núcleo legado preservado.');document.head.appendChild(s);})();
 })();
