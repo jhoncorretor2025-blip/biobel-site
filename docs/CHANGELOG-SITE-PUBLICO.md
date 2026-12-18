@@ -39,3 +39,12 @@
 - Ícones coloridos substituídos por marcadores numéricos uniformes.
 - Foto do hero reenquadrada para dar maior destaque à fachada Biobel.
 - Recursos públicos atualizados para v1.0.4.
+
+
+## v1.0.5 — 18/12/2026
+- Cadastrados seis produtos reais informados a partir dos posts do Instagram, preservando os três produtos já existentes.
+- Novidades identificadas no catálogo; descontos calculados para os itens com preço anterior informado.
+- Suporte a faixas de preço “a partir de” e botão de escolha pelo WhatsApp para presentes e lembrancinhas.
+- Produtos sem arquivo de imagem ficam identificados como foto pendente; nenhum visual genérico foi apresentado como foto do produto.
+- Sacola, busca, filtros, modal e envio ao WhatsApp adaptados aos novos registros.
+- Recursos públicos atualizados para v1.0.5.
