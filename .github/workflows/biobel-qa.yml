@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          for file in dashboard.html operacao.html equipe.html vendas.html analises.html alertas.html config.html administracao.html administracao/fornecedor.html backup.html; do
+          for file in login.html dashboard.html operacao.html equipe.html vendas.html analises.html alertas.html config.html administracao.html administracao/fornecedor.html backup.html; do
             echo "=== $file ==="
             node tools/validar.js "$file"
           done
