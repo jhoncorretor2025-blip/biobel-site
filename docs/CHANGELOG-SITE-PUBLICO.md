@@ -1,4 +1,8 @@
 # Changelog — Site público Biobel
+## v1.0.1 — 17/12/2026
+- Ajuste de precisão do subtotal estimado da sacola e preservação da condição publicada “no Pix” no Combo Siàge.
+- Revisão dos testes de ordenação A–Z.
+
 ## v1.0.0 — 17/12/2026
 - Catálogo público orientado a dados em produtos.json, mantendo somente os três produtos que já constavam no site e seus preços publicados.
 - Busca, filtros por categoria/marca, marcas clicáveis e ordenação.
