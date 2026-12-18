@@ -18,3 +18,13 @@
 - Detalhe de produto, hero Biobel, ofertas calculadas a partir do preço antigo, layout responsivo e informações comerciais/FAQ.
 - Avaliações sem transcrição: estrutura preparada, sem criar depoimentos.
 - Site público separado do painel administrativo; removido link de administrador da área pública.
+
+
+## v1.0.3 — 18/12/2026
+- Reforçada a identificação da marca: “Nova Biobel” e “Há mais de 15 anos valorizando a beleza e a vida”.
+- Adicionado destaque do Grupo VIP de promoções exclusivas na página inicial e no rodapé, com o convite oficial do WhatsApp.
+- Adicionado selo social “+5 mil seguidoras no Instagram” com link para @biobel.cosmeticos.
+- Marcas-âncora TRUSS, Wella e Eudora: filtro ativo apenas quando existem produtos cadastrados; Wella aparece indisponível até haver item real no catálogo.
+- Adicionado botão secundário “Fale conosco” com link de conversa do perfil; pedidos da sacola continuam direcionados ao WhatsApp (51) 3488-2810.
+- Ajustado novamente o enquadramento das fotos Siàge e Ana Glow; mantidos os arquivos originais e nenhum produto/preço/depoimento novo.
+- Atualizados os identificadores de versão dos recursos públicos para 1.0.3.
