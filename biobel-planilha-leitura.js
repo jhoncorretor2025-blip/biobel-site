@@ -225,6 +225,8 @@ async function lerPlanilhaDiretaXlsx(spreadsheetId){
  const response=await fetchBiobelComTimeout(exportUrl,{cache:'no-store'},15000);
  if(!response.ok) throw new Error('Google XLSX HTTP '+response.status);
  const buf=await response.arrayBuffer();
+ if(window.biobelEnsureXLSX) await window.biobelEnsureXLSX();
+ if(typeof XLSX==='undefined') throw new Error('Biblioteca XLSX indisponível para leitura da planilha.');
  const wb=XLSX.read(buf,{type:'array'});
  // A leitura direta do Google Sheets também precisa atualizar a Meta da Loja pela N2.
  extrairMetaN2DoWorkbook(wb);
