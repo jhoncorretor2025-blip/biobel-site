@@ -1,3 +1,9 @@
+## v12.16 — 18/12/2026
+- 🔐 **Tela de login:** botão mostrar senha corrigido com classe própria e alvo de 44×44 px; inputs com fonte mínima de 16 px; erro com `role="alert"`, `aria-describedby` e estado inválido; foco visível reforçado.
+- ⏸️ **Timers:** intervalos de atualização periódica do Dashboard e da Administração são interrompidos quando a aba fica oculta e retomados ao voltar, sem alterar dados nem chaves do armazenamento.
+- ♻️ **Versão e cache:** atualizados shell, cache do Service Worker e novidades do painel para v12.16.
+- ⚠️ **Performance pendente:** divisão/minificação do núcleo e carregamento sob demanda de XLSX/Chart.js ficaram fora desta rodada para evitar alterar dependências globais e o fluxo de leitura/salvamento sem testes de navegador completos.
+
 ## v12.15 — 05/12/2026
 - 🔐 **Login da gerência:** o botão Entrar agora tem evento próprio, validação de campos vazios e retorno visual em caso de falha.
 - 📋 **Ideias:** os botões de copiar confirmam o sucesso e usam alternativa compatível quando a API de área de transferência não está disponível.
