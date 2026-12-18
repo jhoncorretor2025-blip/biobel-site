@@ -15,6 +15,7 @@ assert.ok(shell.includes('id="inputBuscaGlobal"'));
 assert.ok(shell.includes('id="fileInput"'));
 assert.ok(shell.includes('id="connBadge"'));
 assert.ok(shell.includes('id="indicadorUltimoSalvamento"'));
+assert.equal((shell.match(/id="indicadorUltimoSalvamento"/g)||[]).length,1,'Status de salvamento deve aparecer uma única vez no cabeçalho.');
 assert.ok(shell.includes('id="btnHeaderMoreBiobel"'));
 assert.ok(shell.includes('id="biobelHeaderMoreMenu"'));
 assert.ok(shell.includes('Backup e cópias'));
