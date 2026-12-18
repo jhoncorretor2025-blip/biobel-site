@@ -42,7 +42,7 @@
      const wrap=document.createElement("div");wrap.className="chart-summary-scroll";
      const table=document.createElement("table");table.setAttribute("aria-label","Dados apresentados no gráfico");
      wrap.appendChild(table);box.appendChild(title);box.appendChild(wrap);
-     canvas.insertAdjacentElement("afterend",box);
+     const anchor=canvas.parentNode||canvas;anchor.insertAdjacentElement("afterend",box);
     }
     const table=box.querySelector("table");if(!table)return;
     table.replaceChildren();
