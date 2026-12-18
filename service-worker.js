@@ -6,11 +6,11 @@
 // internet, a versão mais nova é buscada e exibida; o cache só entra em ação quando o
 // aparelho está genuinamente sem conexão.
 
-const CACHE_NAME = 'biobel-cache-v12.16';
+const CACHE_NAME = 'biobel-cache-v12.17';
 const ARQUIVOS_ESSENCIAIS=[
  './dashboard.html','./ideias.html','./login.html','./operacao.html','./equipe.html',
  './vendas.html','./analises.html','./alertas.html','./config.html','./administracao.html','./administracao/fornecedor.html',
- './biobel-app.css','./biobel-app.js','./biobel-shell-v1168.js','./biobel-shell-v1161.js','./biobel-recognition.js','./biobel-planilha-leitura.js','./biobel-planilha-processamento.js','./biobel-planilha-comparacao.js','./inteligencia-operacional.js','./biobel-design-system.css','./biobel-ux-refinement.css'
+ './biobel-app.css','./biobel-app.js','./biobel-app.min.js','./biobel-vendor-loader.js','./biobel-shell-v1168.js','./biobel-shell-v1161.js','./biobel-recognition.js','./biobel-planilha-leitura.js','./biobel-planilha-processamento.js','./biobel-planilha-comparacao.js','./inteligencia-operacional.js','./biobel-design-system.css','./biobel-ux-refinement.css'
 ];
 
 self.addEventListener('message', (event) => {
