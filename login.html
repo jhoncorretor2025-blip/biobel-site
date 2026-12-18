@@ -27,14 +27,19 @@ form{
 .title span{font-size:12px;color:#91a1b8;margin-top:6px;display:block}
 label{display:block;font-size:12px;color:#9fb0c7;font-weight:700;margin-bottom:6px;}
 input{
-  width:100%;background:#081426;color:#fff;border:1px solid #29405e;border-radius:11px;
-  padding:11px 12px;font-weight:600;outline:none;margin-bottom:14px;font-size:14px;
+  width:100%;min-height:48px;background:#081426;color:#fff;border:1px solid #29405e;border-radius:11px;
+  padding:11px 12px;font-weight:600;outline:none;margin-bottom:14px;font-size:16px;
 }
 input:focus{border-color:#27d7a0}
-#loginError{display:none;color:#ff6174;font-size:12px;font-weight:700;margin-bottom:10px;}
-button{
-  width:100%;background:linear-gradient(90deg,#27d7a0,#0ea97a);color:#04241a;border:none;
-  border-radius:11px;padding:12px;font-weight:900;font-size:14px;cursor:pointer;margin-top:6px;
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #4f9cff;outline-offset:3px;box-shadow:0 0 0 2px #07111f}
+.password-field{position:relative;width:100%;}
+.password-field input{padding-right:60px;margin-bottom:14px}
+.password-toggle{position:absolute;right:4px;top:calc(50% - 7px);transform:translateY(-50%);width:44px;height:44px;min-width:44px;padding:0;margin:0;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;color:#a9bad0;font-size:19px;cursor:pointer}
+.password-toggle:hover{background:rgba(148,163,184,.12)}
+#loginError{display:none;color:#ff6174;font-size:13px;font-weight:700;margin:0 0 12px;line-height:1.45}
+.login-submit{
+  width:100%;min-height:48px;background:linear-gradient(90deg,#27d7a0,#0ea97a);color:#04241a;border:none;
+  border-radius:11px;padding:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:6px;
 }
 button:active{transform:translateY(1px)}
 .back{display:block;text-align:center;margin-top:16px;font-size:12px;color:#7e92aa;text-decoration:none}
@@ -49,14 +54,14 @@ button:active{transform:translateY(1px)}
     <span>Digite o login e a senha para acessar o painel</span>
   </div>
   <label for="loginUser">Login</label>
-  <input id="loginUser" type="text" autocomplete="username" placeholder="usuário" autofocus>
+  <input id="loginUser" type="text" autocomplete="username" placeholder="usuário" aria-describedby="loginError" autofocus>
   <label for="loginPass">Senha</label>
-  <div style="position:relative;">
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="senha" style="padding-right:44px;">
-    <button type="button" id="btnMostrarSenha" aria-label="Mostrar senha" aria-pressed="false" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px;color:#7e92aa;">👁️</button>
+  <div class="password-field">
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="senha" aria-describedby="loginError">
+    <button type="button" id="btnMostrarSenha" class="password-toggle" aria-controls="loginPass" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
   </div>
-  <div id="loginError">Login ou senha incorretos. Tente novamente.</div>
-  <button type="submit">Entrar</button>
+  <div id="loginError" role="alert" aria-live="assertive" aria-atomic="true">Login ou senha incorretos. Tente novamente.</div>
+  <button type="submit" class="login-submit">Entrar</button>
   <a class="back" href="index.html">← Voltar para o site</a>
 </form>
 <script>
@@ -100,6 +105,13 @@ button:active{transform:translateY(1px)}
     window.location.href = 'dashboard.html';
   }
 
+  ['loginUser','loginPass'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){
+      this.removeAttribute('aria-invalid');
+      err.style.display='none';
+    });
+  });
+
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var u = document.getElementById('loginUser').value.trim();
@@ -108,7 +120,10 @@ button:active{transform:translateY(1px)}
       sessionStorage.setItem('biobel_logged_in', 'yes');
       window.location.href = 'dashboard.html';
     } else {
+      document.getElementById('loginUser').setAttribute('aria-invalid','true');
+      campoSenha.setAttribute('aria-invalid','true');
       err.style.display = 'block';
+      campoSenha.focus();
     }
   });
 })();
