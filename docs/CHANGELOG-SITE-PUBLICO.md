@@ -48,3 +48,11 @@
 - Produtos sem arquivo de imagem ficam identificados como foto pendente; nenhum visual genérico foi apresentado como foto do produto.
 - Sacola, busca, filtros, modal e envio ao WhatsApp adaptados aos novos registros.
 - Recursos públicos atualizados para v1.0.5.
+
+
+## v1.0.6 — 18/12/2026
+- Vinculadas as imagens reais de Beach Waves TRUSS, Kit Malbec e Kiss Me Cabernet Eudora aos respectivos produtos em produtos.json.
+- Removido o estado de foto pendente desses três produtos.
+- Apresentação quadrada 1:1 com fundo claro via CSS e object-fit: contain nos cards e no modal, preservando a arte inteira sem cortar os produtos.
+- Mantidas como pendentes as imagens de Combo Bronze, Presentes masculinos de Natal e Lembrancinhas de Natal.
+- Atualizados os identificadores de cache e versão para v1.0.6.

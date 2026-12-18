@@ -59,7 +59,7 @@
     "preco": 79.99,
     "precoAntigo": 160,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/beach-waves-truss.webp",
     "descricaoCurta": "Efeito praia, textura e movimento, com película antipoluição e proteção térmica.",
     "paraQuem": "Consulte a equipe Biobel para escolher a opção mais adequada.",
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
@@ -68,9 +68,9 @@
     "selo": "Novidade · Oferta",
     "condicaoPreco": "no Pix",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": false,
-    "postInstagram": "https://www.instagram.com/p/DhBPiD1EVd7/"
+    "postInstagram": "https://www.instagram.com/p/DhBPiD1EVd7/",
+    "imagemClasse": "beach-waves"
   },
   {
     "id": "combo-hidra-mais-bronze-body-splash",
@@ -101,7 +101,7 @@
     "preco": 269.99,
     "precoAntigo": 350,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/kit-malbec.jpg",
     "descricaoCurta": "Fragrância masculina marcante e amadeirada. Sugestão de presente de Natal com estoque limitado.",
     "paraQuem": "Consulte a equipe Biobel para escolher a opção mais adequada.",
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
@@ -109,9 +109,9 @@
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Novidade · Oferta",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": false,
-    "postInstagram": "https://www.instagram.com/p/DhA5hhxR02K/"
+    "postInstagram": "https://www.instagram.com/p/DhA5hhxR02K/",
+    "imagemClasse": "kit-malbec"
   },
   {
     "id": "kiss-me-cabernet-eudora",
@@ -121,7 +121,7 @@
     "preco": 119.99,
     "precoAntigo": 160,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/kiss-me-cabernet.jpg",
     "descricaoCurta": "Fragrância doce e envolvente para deixar a pele macia e perfumada.",
     "paraQuem": "Consulte a equipe Biobel para escolher a opção mais adequada.",
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
@@ -129,9 +129,9 @@
     "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
     "selo": "Novidade · Oferta",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": false,
-    "postInstagram": "https://www.instagram.com/p/DhA4JeMRBTw/"
+    "postInstagram": "https://www.instagram.com/p/DhA4JeMRBTw/",
+    "imagemClasse": "kiss-me-cabernet"
   },
   {
     "id": "presentes-masculinos-natal",

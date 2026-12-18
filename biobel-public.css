@@ -31,7 +31,7 @@
 @media(max-width:700px){.header-tools .search-box{width:auto;flex:1;min-width:0}.google-review-card{align-items:flex-start;flex-wrap:wrap;padding:20px}.google-review-card .btn{margin-left:0;width:100%}}
 @media(max-width:390px){.header-tools .search-box input{font-size:.82rem}.product-image img.photo-siage{object-position:center 52%}.product-image img.photo-ana-glow{object-position:center 50%}}
 
-/* v1.0.5 — reforço visual do VIP, prova social e recorte de fotos */
+/* v1.0.6 — reforço visual do VIP, prova social e recorte de fotos */
 .social-proof{display:inline-flex;align-items:center;gap:6px;margin:2px 0 14px;padding:8px 13px;border-radius:99px;background:#fff3f5;border:1px solid var(--line);color:var(--marsala);font-size:.88rem;font-weight:700}
 .social-proof strong{font-size:1rem}
 .vip-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:8px;margin-bottom:28px;padding:24px 28px;border:1px solid #efd5dc;border-radius:22px;background:linear-gradient(110deg,#fff0f3,#fffaf6);box-shadow:var(--shadow)}
@@ -47,7 +47,7 @@
 .detail-layout img.photo-ana-glow{object-position:center 56%;transform:scale(1.04)}
 @media(max-width:700px){.vip-banner{align-items:stretch;flex-direction:column;padding:20px}.vip-btn{width:100%}}
 
-/* v1.0.5 — apresentação limpa dos produtos e refinamento visual */
+/* v1.0.6 — apresentação limpa dos produtos e refinamento visual */
 .site-header .brand img{width:116px;height:68px;object-fit:contain;mix-blend-mode:multiply;filter:contrast(1.08);background:transparent}
 .header-main{min-height:86px}
 .hero-photo img{object-position:62% center}
@@ -66,7 +66,14 @@
 @media(max-width:700px){.site-header .brand img{width:102px;height:60px}.header-main{min-height:70px}.product-image:has(img.photo-ana-glow){aspect-ratio:.68}}
 
 
-/* v1.0.5 — novidades e produtos com imagem pendente */
+/* v1.0.6 — novidades e produtos com imagem pendente */
 .product-photo-placeholder{width:100%;height:100%;min-height:190px;display:grid;place-items:center;text-align:center;background:linear-gradient(145deg,#fffdfb,#f7edf0);color:#8f6674;border:1px dashed #d8b8c2;border-radius:12px;font-size:.82rem;font-weight:800;line-height:1.5;padding:18px}
 .product-new{display:inline-flex;align-self:flex-start;background:#f8e8ec;color:var(--marsala);border-radius:99px;padding:4px 9px;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
 .detail-layout .product-photo-placeholder{aspect-ratio:1;min-height:220px}
+
+
+/* v1.0.6 — imagens quadradas sem recorte dos produtos enviados */
+.product-image:has(img.photo-beach-waves),.product-image:has(img.photo-kit-malbec),.product-image:has(img.photo-kiss-me-cabernet){aspect-ratio:1/1;background:#fbf8f5;padding:10px;overflow:hidden}
+.product-image img.photo-beach-waves,.product-image img.photo-kit-malbec,.product-image img.photo-kiss-me-cabernet{width:100%;height:100%;object-fit:contain;object-position:center;transform:none;padding:0;background:#fbf8f5;mix-blend-mode:normal}
+.detail-layout>div:first-child:has(img.photo-beach-waves),.detail-layout>div:first-child:has(img.photo-kit-malbec),.detail-layout>div:first-child:has(img.photo-kiss-me-cabernet){aspect-ratio:1/1;max-width:100%;background:#fbf8f5;border-radius:14px;overflow:hidden;padding:10px}
+.detail-layout img.photo-beach-waves,.detail-layout img.photo-kit-malbec,.detail-layout img.photo-kiss-me-cabernet{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;transform:none;padding:0;background:#fbf8f5;mix-blend-mode:normal}
