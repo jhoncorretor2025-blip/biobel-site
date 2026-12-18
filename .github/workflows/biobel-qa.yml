@@ -3,8 +3,13 @@ name: Biobel QA
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'biobel-app.min.js'
   pull_request:
     branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   validate:
@@ -16,6 +21,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Gerar núcleo minificado sem renomear API global
+        run: node tools/build-biobel-app.js
       - name: Verificar versionamento
         run: node tools/check-version.js
       - name: Validar páginas
@@ -26,3 +33,16 @@ jobs:
             echo "=== $file ==="
             node tools/validar.js "$file"
           done
+      - name: Publicar build minificado no repositório
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add biobel-app.min.js
+          if git diff --cached --quiet; then
+            echo "Build minificado já está atualizado."
+          else
+            git commit -m "Build Biobel v12.17 minificado"
+            git push
+          fi
