@@ -47,6 +47,35 @@ for(const page of pages){
  const loaderIndex=srcs.indexOf(base+'biobel-vendor-loader.js');
  assert.ok(loaderIndex>=0&&loaderIndex<appIndex,page+' precisa carregar o loader antes do núcleo.');
 }
+const shell=fs.readFileSync('biobel-shell-v1168.js','utf8');
+const css=fs.readFileSync('biobel-design-system.css','utf8');
+const appCss=fs.readFileSync('biobel-app.css','utf8');
+const supplier=fs.readFileSync('administracao/fornecedor.html','utf8');
+const dashboard=fs.readFileSync('dashboard.html','utf8');
+assert.match(shell,/id="inputBuscaGlobal"/);
+assert.match(shell,/id="fileInput"/);
+assert.match(shell,/id="connBadge"/);
+assert.match(shell,/id="btnHeaderMoreBiobel"/);
+assert.match(shell,/id="biobelHeaderMoreMenu"/);
+assert.match(shell,/Backup e cópias/);
+assert.match(shell,/Aparência e leitura/);
+assert.match(shell,/Sair da conta/);
+assert.match(shell,/id="versaoSistema"[^>]*onclick="mostrarToast/);
+assert.match(dashboard,/>v12\.18<\/span>/);
+assert.match(css,/min-height:44px/);
+assert.match(css,/position:sticky;left:0/);
+assert.match(css,/prefers-reduced-motion:reduce/);
+assert.match(css,/:focus-visible/);
+assert.match(appCss,/biobel-header-more-menu #themeToggleBtn/);
+assert.match(loader,/biobelAccessibleDataSummary/);
+assert.match(loader,/Resumo textual e tabela de dados/);
+assert.match(loader,/aria-describedby/);
+assert.match(supplier,/supplierFilterSummary/);
+assert.match(supplier,/supplierClearFilters/);
+assert.match(supplier,/data-remove-filter/);
+assert.match(supplier,/sessionStorage\.setItem\(chaveFiltrosFornecedor/);
+assert.match(supplier,/supplierResultCount/);
+assert.match(supplier,/Nenhum fornecedor encontrado\.<\/strong><br>Remova um filtro/);
 async function testWithoutCanvas(){
  const added=[];
  const win={};
