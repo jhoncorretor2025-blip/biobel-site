@@ -1,5 +1,5 @@
 /* Biobel — shell compartilhado. v12.12 */
-const BIOBEL_VERSION="v12.17";
+const BIOBEL_VERSION="v12.18";
 (function(){
 "use strict";
 const PAGES={dashboard:"dashboard.html",calendarioPostagens:"calendario-postagens.html",caixa:"operacao.html",equipe:"equipe.html",campanhas:"vendas.html",ideias:"ideias.html",info:"analises.html",alertas:"alertas.html",config:"config.html",adm:"administracao.html",backup:"backup.html"};
@@ -68,19 +68,16 @@ function montar(){
  '<header class="biobel-shared-header">'+
  '<div class="biobel-header-tools">'+
  '<div class="biobel-search-wrap"><label for="inputBuscaGlobal" class="sr-only">Buscar no sistema</label><input id="inputBuscaGlobal" type="text" aria-label="Buscar no sistema" placeholder="🔍 Buscar (ex: aluguel, meta...)" autocomplete="off" oninput="renderResultadosBuscaGlobal&&renderResultadosBuscaGlobal()" onfocus="renderResultadosBuscaGlobal&&renderResultadosBuscaGlobal()" style="width:100%;background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;font-size:12px;color:#dce5f2;outline:none;"><div id="resultadosBuscaGlobal" style="display:none;position:absolute;top:100%;left:0;right:0;background:#0f172a;border:1px solid #1e2c42;border-radius:10px;margin-top:4px;max-height:320px;overflow-y:auto;z-index:200;"></div></div>'+
- '<span class="selo-app-instalado no-print" style="font-size:11px;color:#0ea97a;font-weight:800;background:rgba(14,169,122,.12);border:1px solid rgba(14,169,122,.35);border-radius:8px;padding:4px 8px;">📲 App</span>'+
- '<a href="backup.html" class="no-print biobel-header-backup" title="Abrir Backup" style="display:inline-flex;align-items:center;gap:5px;background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:11px;text-decoration:none;font-weight:800;">💾 Backup</a><button id="btnInstalarApp" type="button" onclick="instalarAppBiobel()" class="no-print" style="display:none;background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:11px;">📲 Instalar app</button>'+
- '<button id="versaoSistema" type="button" class="no-print" onclick="mostrarToast(\'📅 Sistema atualizado em 18/12/2026 — versão \'+BIOBEL_VERSION+\')" style="font-size:12px;color:#93a3ba;font-weight:800;background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:5px 9px;cursor:pointer;" title="Versão atual do sistema Biobel" >'+BIOBEL_VERSION+'</button>'+
- '<span id="indicadorUltimoSalvamento" class="no-print" style="font-size:11px;color:#27d7a0;font-weight:700;display:none;white-space:nowrap;"></span>'+
- '<span id="nomePlanilhaAtivaHeader" class="no-print" style="font-size:11px;color:#93a3ba;font-weight:700;"></span>'+
- '<span id="connBadge" class="no-print conn-badge conn-connecting">🟡 Conectando...</span>'+
- '<div class="no-print" style="display:flex;align-items:center;gap:2px;border:1px solid #1c2c42;border-radius:8px;overflow:hidden;"><button onclick="ajustarFonteBiobel(-1)" style="background:transparent;border:none;color:#93a3ba;padding:5px 8px;font-size:12px;font-weight:800;cursor:pointer;">A-</button><button onclick="ajustarFonteBiobel(0)" style="background:transparent;border:none;border-left:1px solid #1c2c42;border-right:1px solid #1c2c42;color:#93a3ba;padding:5px 8px;font-size:12px;font-weight:800;cursor:pointer;">A</button><button onclick="ajustarFonteBiobel(1)" style="background:transparent;border:none;color:#93a3ba;padding:5px 8px;font-size:12px;font-weight:800;cursor:pointer;">A+</button></div>'+
- '<button id="themeToggleBtn" onclick="toggleTheme()" class="no-print" style="background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:11px;"><span id="themeToggleIcon">🌙</span> <span id="themeToggleLabel">Modo claro</span></button>'+
- '<button id="btnModoCompacto" onclick="alternarModoCompacto()" class="no-print" style="background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:11px;">↕️ Compacto</button>'+
- '<button id="btnColapsarTudo" onclick="alternarColapsoTodosCards()" class="no-print" style="background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:11px;">▾ Minimizar tudo</button>'+
- '<button onclick="iniciarTourGuiado()" class="no-print" style="background:none;border:none;color:#93a3ba;font-size:11px;text-decoration:underline;cursor:pointer;">❓ Tour</button><button onclick="confirmLogout()" class="no-print" style="background:none;border:none;color:#93a3ba;font-size:11px;text-decoration:underline;cursor:pointer;">Sair</button>'+
+ '<span id="connBadge" class="no-print conn-badge conn-connecting" role="status" aria-live="polite">🟡 Conectando...</span>'+
+ '<label class="biobel-header-upload no-print">📤 Carregar Excel/CSV<input id="fileInput" type="file" multiple accept=".xlsx,.xls,.csv" class="hidden"></label>'+
+ '<div class="biobel-header-more-wrap no-print"><button id="btnHeaderMoreBiobel" type="button" class="biobel-header-more-trigger" aria-expanded="false" aria-controls="biobelHeaderMoreMenu" onclick="toggleMenuCabecalhoBiobel()">Mais opções <span aria-hidden="true">▾</span></button>'+
+ '<div id="biobelHeaderMoreMenu" class="biobel-header-more-menu" hidden>'+
+ '<div class="biobel-header-menu-section"><strong>Conta e sistema</strong><span class="selo-app-instalado">📲 Aplicativo instalado</span><a href="backup.html" class="biobel-header-menu-item">💾 Backup e cópias</a><button id="btnInstalarApp" type="button" onclick="instalarAppBiobel()" style="display:none;">📲 Instalar aplicativo</button><span id="versaoSistema">Versão '+BIOBEL_VERSION+'</span></div>'+
+ '<div class="biobel-header-menu-section"><strong>Planilha e salvamento</strong><span id="indicadorUltimoSalvamento" role="status" aria-live="polite"></span><span id="nomePlanilhaAtivaHeader"></span></div>'+
+ '<div class="biobel-header-menu-section"><strong>Aparência e leitura</strong><div class="biobel-header-font-tools"><button type="button" onclick="ajustarFonteBiobel(-1)" aria-label="Diminuir fonte">A−</button><button type="button" onclick="ajustarFonteBiobel(0)" aria-label="Fonte padrão">A</button><button type="button" onclick="ajustarFonteBiobel(1)" aria-label="Aumentar fonte">A+</button></div><button id="themeToggleBtn" type="button" onclick="toggleTheme()"><span id="themeToggleIcon">🌙</span> <span id="themeToggleLabel">Modo claro</span></button><button id="btnModoCompacto" type="button" onclick="alternarModoCompacto()">↕️ Modo compacto</button><button id="btnColapsarTudo" type="button" onclick="alternarColapsoTodosCards()">▾ Minimizar cartões</button></div>'+
+ '<div class="biobel-header-menu-section"><strong>Ajuda e sessão</strong><button type="button" onclick="iniciarTourGuiado()">❓ Iniciar tour guiado</button><button type="button" onclick="confirmLogout()">Sair da conta</button></div></div></div>'+
  '</div>'+
- '<div class="biobel-header-brand"><div class="biobel-brand-left"><img id="logoHeaderBiobel" src="./logo_biobel_gravatai_256.jpg" alt="Logo da loja" style="width:44px;height:44px;object-fit:contain;border-radius:8px;"><div><h1 id="biobelTituloPagina">Biobel — Visão Geral</h1><p id="biobelSubtituloPagina" class="text-sm text-slate-400">Resumo rápido da loja</p></div></div><label style="cursor:pointer;background:#0ea97a;color:#04241a;padding:9px 13px;border-radius:11px;font-size:12px;font-weight:800;white-space:nowrap;">Carregar Excel/CSV<input id="fileInput" type="file" multiple accept=".xlsx,.xls,.csv" class="hidden"></label></div></header>'+
+ '<div class="biobel-header-brand"><div class="biobel-brand-left"><img id="logoHeaderBiobel" src="./logo_biobel_gravatai_256.jpg" alt="Logo da loja" style="width:44px;height:44px;object-fit:contain;border-radius:8px;"><div><h1 id="biobelTituloPagina">Biobel — Visão Geral</h1><p id="biobelSubtituloPagina" class="text-sm text-slate-400">Resumo rápido da loja</p></div></div></div></header>''+
  '<div id="faixaErroConexao" class="no-print" style="display:none;background:linear-gradient(90deg,#3a0f16,#2a0a10);border-bottom:1px solid rgba(251,113,133,.4);padding:10px 16px;"><div style="max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span class="biobel-faixa-erro-texto" style="font-size:12px;color:#fca5b1;">🔴 Não foi possível conectar à planilha.</span><button onclick="loadGoogleSheet()" style="background:#fb7185;color:#3a0f16;border:none;border-radius:9px;padding:7px 14px;font-weight:800;font-size:12px;">🔄 Tentar novamente</button></div></div>'+
  '<div id="biobelLoadingPlanilha" class="no-print" style="display:none;align-items:center;gap:10px;background:linear-gradient(90deg,#0b1728,#0f172a);border-bottom:1px solid #1e2c42;padding:9px 16px;font-size:12px;color:#93a3ba;"></div>'+
  '<nav class="biobel-nav-direct no-print" aria-label="Navegação principal"><div class="biobel-nav-direct-inner"><strong class="biobel-nav-brand">🟢 BioBel</strong>'+
@@ -148,6 +145,20 @@ function montar(){
    if(p!=="dashboard")bc.insertAdjacentHTML("afterbegin","<a class='biobel-breadcrumb-back' href='"+hrefMap.dashboard+"'>← Voltar</a><span class='biobel-breadcrumb-sep'>|</span>");
   }
  }
+ window.toggleMenuCabecalhoBiobel=function(force){
+  const menu=document.getElementById("biobelHeaderMoreMenu");
+  const btn=document.getElementById("btnHeaderMoreBiobel");
+  if(!menu||!btn)return;
+  const abrir=typeof force==="boolean"?force:menu.hidden;
+  menu.hidden=!abrir;btn.setAttribute("aria-expanded",abrir?"true":"false");
+ };
+ document.addEventListener("click",function(e){
+  const wrap=document.querySelector(".biobel-header-more-wrap");
+  if(wrap&&!wrap.contains(e.target))window.toggleMenuCabecalhoBiobel(false);
+ });
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){window.toggleMenuCabecalhoBiobel(false);const btn=document.getElementById("btnHeaderMoreBiobel");if(btn)btn.focus();}
+ });
  window.toggleMenuMobileBiobel=function(force){
   const menu=document.getElementById("biobelMobileMoreMenu");if(!menu)return;
   const abrir=typeof force==="boolean"?force:!menu.classList.contains("show");
