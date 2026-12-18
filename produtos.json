@@ -1,0 +1,50 @@
+[
+  {
+    "id": "siage-volume-imediato",
+    "nome": "Combo Siàge Volume Imediato",
+    "marca": "Eudora Siàge",
+    "categoria": "Cabelos",
+    "preco": 129.99,
+    "precoAntigo": 177,
+    "tamanho": null,
+    "foto": "imagens/produtos_biobel_destaques1.jpeg",
+    "descricaoCurta": "Shampoo + condicionador + máscara para uma rotina completa de cuidados.",
+    "paraQuem": "Consulte a equipe Biobel para orientação conforme seu tipo de cabelo.",
+    "modoDeUso": "Siga as orientações de uso nas embalagens dos produtos do combo.",
+    "estoque": "Consulte disponibilidade pelo WhatsApp.",
+    "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
+    "selo": "Oferta da semana"
+  },
+  {
+    "id": "protetor-termico-ana-glow",
+    "nome": "Protetor Térmico em Spray Ana Glow",
+    "marca": "Ana Glow",
+    "categoria": "Cabelos",
+    "preco": 89.99,
+    "precoAntigo": 159.99,
+    "tamanho": null,
+    "foto": "imagens/produtos_biobel_destaques2.jpeg",
+    "descricaoCurta": "Finalizador com proteção térmica e efeito de brilho para os cabelos.",
+    "paraQuem": "Consulte a equipe Biobel para orientação conforme sua rotina capilar.",
+    "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
+    "estoque": "Consulte disponibilidade pelo WhatsApp.",
+    "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
+    "selo": "Oferta da semana"
+  },
+  {
+    "id": "truss-uso-obrigatorio",
+    "nome": "TRUSS Uso Obrigatório",
+    "marca": "TRUSS",
+    "categoria": "Cabelos",
+    "preco": null,
+    "precoAntigo": null,
+    "tamanho": null,
+    "foto": "imagens/produtos_biobel_destaques3.jpeg",
+    "descricaoCurta": "Reconstrutor capilar profissional para complementar sua rotina de cuidados.",
+    "paraQuem": "Consulte a equipe Biobel para orientação conforme seu tipo de cabelo.",
+    "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
+    "estoque": "Consulte disponibilidade pelo WhatsApp.",
+    "reserva": "Confirme a possibilidade de reserva pelo WhatsApp.",
+    "selo": "Destaque"
+  }
+]
