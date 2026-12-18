@@ -1433,3 +1433,5 @@ body.light-mode .biobel-summary-kpis>div{background:#f7f9fb;border-color:#dce3eb
  body:not(.site-public-design) :where(*){font-size:max(12px,1em)!important}
  body:not(.site-public-design) button,body:not(.site-public-design) input,body:not(.site-public-design) select,body:not(.site-public-design) textarea,body:not(.site-public-design) a[role="button"]{min-height:44px}
 }
+
+.biobel-header-more-menu #indicadorUltimoSalvamento:empty,.biobel-header-more-menu #nomePlanilhaAtivaHeader:empty{display:none!important}
