@@ -4,6 +4,7 @@
 - 🧩 **Núcleo minificado:** build Terser sem compressão e sem renomeação de identificadores; o arquivo-fonte `biobel-app.js` permanece disponível e o build verifica sintaxe, funções globais e chaves de localStorage.
 - 🛡️ **Compatibilidade:** mantida a ordem dos módulos clássicos e o uso de funções globais para handlers HTML; não foram alteradas chaves nem dados salvos.
 - 🧪 **Testes de regressão:** QA verifica sintaxe, API global, chaves de localStorage, ordem dos módulos e carregamento tardio de XLSX/Chart.js.
+- 🔐 A validação de sintaxe do QA também inclui `login.html`, além das telas operacionais e administrativas.
 - ♻️ **Cache e versão:** shell, Service Worker, carregador de bibliotecas e páginas alinhados à v12.17.
 
 ## v12.16 — 18/12/2026
