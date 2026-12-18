@@ -9,6 +9,8 @@ const source=read('biobel-app.js');
 const minified=read('biobel-app.min.js');
 const loader=read('biobel-vendor-loader.js');
 const planilha=read('biobel-planilha-leitura.js');
+const governanca=read('biobel-governanca.js');
+const serviceWorker=read('service-worker.js');
 const comparacao=read('biobel-planilha-comparacao.js');
 const login=read('login.html');
 assert.match(login,/role="alert"/,'Login precisa anunciar erros com role=alert.');
@@ -18,6 +20,12 @@ assert.match(login,/font-size:16px/,'Inputs de login precisam manter fonte míni
 new vm.Script(source,{filename:'biobel-app.js'});
 new vm.Script(minified,{filename:'biobel-app.min.js'});
 new vm.Script(loader,{filename:'biobel-vendor-loader.js'});
+new vm.Script(governanca,{filename:'biobel-governanca.js'});
+new vm.Script(serviceWorker,{filename:'service-worker.js'});
+assert.match(governanca,/mode:'copy-only'/,'Migração IndexedDB precisa ser somente cópia e preservar localStorage.');
+assert.match(governanca,/exclusão cancelada para preservar o dado/,'Falha ao registrar lixeira não pode apagar o dado.');
+assert.match(serviceWorker,/r\.status===200/,'Service Worker só deve armazenar respostas HTTP 200.');
+assert.match(serviceWorker,/ARQUIVOS_ESSENCIAIS\.some/,'Service Worker deve respeitar allowlist de rotas.');
 function sortedUnique(list){return [...new Set(list)].sort();}
 function storageKeys(code){return sortedUnique([...code.matchAll(/localStorage\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g)].map(m=>m[1]));}
 function publicFunctions(code){return sortedUnique([...code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]));}
