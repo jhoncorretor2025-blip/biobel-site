@@ -1428,3 +1428,8 @@ body.light-mode .biobel-summary-kpis>div{background:#f7f9fb;border-color:#dce3eb
 .biobel-header-more-menu #themeToggleBtn,.biobel-header-more-menu #btnModoCompacto,.biobel-header-more-menu #btnColapsarTudo{display:flex!important;align-items:center;justify-content:flex-start;min-height:40px;width:100%;padding:8px 10px!important;border:1px solid #263b55!important;border-radius:8px!important;background:#101f34!important;color:#dce5f2!important;font-size:12px!important}
 .biobel-header-more-menu #btnInstalarApp{min-height:40px;padding:8px 10px!important;border:1px solid #263b55!important;border-radius:8px!important;background:#101f34!important;color:#dce5f2!important;font-size:12px!important}
 .biobel-header-tools #connBadge{display:inline-flex!important;align-items:center;min-height:40px;padding:7px 10px!important;font-size:12px!important}
+
+@media(max-width:520px){
+ body:not(.site-public-design) :where(*){font-size:max(12px,1em)!important}
+ body:not(.site-public-design) button,body:not(.site-public-design) input,body:not(.site-public-design) select,body:not(.site-public-design) textarea,body:not(.site-public-design) a[role="button"]{min-height:44px}
+}
