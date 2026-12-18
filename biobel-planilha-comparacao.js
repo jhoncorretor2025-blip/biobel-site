@@ -39,6 +39,8 @@ async function lerDadosPlanilhaSemAtivar(url){
   const response=await fetch(exportUrl,{cache:'no-store'});
   if(!response.ok) throw new Error('HTTP '+response.status);
   const buf=await response.arrayBuffer();
+  if(window.biobelEnsureXLSX) await window.biobelEnsureXLSX();
+  if(typeof XLSX==='undefined') throw new Error('Biblioteca XLSX indisponível para comparação.');
   const wb=XLSX.read(buf,{type:'array'});
   for(const sheetName of wb.SheetNames){
    const nomeNormalizado=normalizarNomeAba(sheetName);
