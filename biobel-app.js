@@ -415,6 +415,11 @@ function updateSelected(day) {
 }
 function drawChart() {
  const ctx=document.getElementById('closingChart');
+ if(!ctx)return;
+ if(typeof Chart==='undefined'){
+  if(window.biobelEnsureChart) window.biobelEnsureChart().then(drawChart).catch(e=>console.warn('[Biobel] Gráfico do caixa indisponível:',e));
+  return;
+ }
  if(chart) chart.destroy();
  chart=new Chart(ctx,{
   type:'line',
@@ -12381,8 +12386,11 @@ function renderRelatorioAnual(){
 }
 
 /* ===== Exportar Excel (planilha de verdade, pronta pra levar pro contador) ===== */
-function exportarAdmExcel(){
- if(typeof XLSX === 'undefined'){ mostrarToast('⚠️ Biblioteca de Excel não carregada — tente atualizar a página.'); return; }
+async function exportarAdmExcel(){
+ try{
+  if(window.biobelEnsureXLSX) await window.biobelEnsureXLSX();
+ }catch(e){mostrarToast('⚠️ Não foi possível carregar a biblioteca de Excel. Verifique a conexão e tente novamente.');return;}
+ if(typeof XLSX === 'undefined'){ mostrarToast('⚠️ Biblioteca de Excel indisponível.'); return; }
  const wb = XLSX.utils.book_new();
 
  const gastosFixosDados = getGastosFixos().map(g=>({ Nome:g.nome, 'Valor (R$)':g.valor, 'Dia Vencimento':g.dia||'' }));
@@ -13730,12 +13738,14 @@ function startGoogleAutoRefresh(){
  // Sempre busca a planilha ao abrir a página (usa o link salvo, ou o link padrão da loja),
  // e sempre mantém a atualização automática ligada — mesmo em um computador novo.
  startGoogleAutoRefresh();
- setTimeout(()=>loadGoogleSheet({silencioso:true}),800);
+ Promise.resolve(window.biobelChartsReady).then(()=>setTimeout(()=>loadGoogleSheet({silencioso:true}),800));
 })();
 
 document.getElementById('fileInput')?.addEventListener('change',async e=>{
  for(const file of e.target.files){
   try{
+   if(window.biobelEnsureXLSX) await window.biobelEnsureXLSX();
+   if(typeof XLSX==='undefined') throw new Error('Biblioteca XLSX indisponível.');
    const buf=await file.arrayBuffer();
    const wb=XLSX.read(buf,{type:'array'});
    if(typeof extrairMetaN2DoWorkbook==='function') extrairMetaN2DoWorkbook(wb);
@@ -14665,8 +14675,10 @@ let promptDeInstalacaoGuardado=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptDeInstalacaoGuardado=e;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='inline-block';});
 function instalarAppBiobel(){if(!promptDeInstalacaoGuardado)return;promptDeInstalacaoGuardado.prompt();promptDeInstalacaoGuardado.userChoice.then(function(){promptDeInstalacaoGuardado=null;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';});}
 window.addEventListener('appinstalled',function(){const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';try{mostrarToast('✅ Biobel instalado!');}catch(e){}});
-if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.15',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
-window.addEventListener('load',initPaginaAtiva,{once:true});
+if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.17',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error(e);}});}
+window.addEventListener('load',function(){
+ Promise.resolve(window.biobelChartsReady).then(()=>initPaginaAtiva());
+},{once:true});
 
 /* Marca final: se esta linha não rodou, o shell avisa que o sistema não carregou (ver avisarFalhaCarregamento em biobel-shell.js). */
 window.__biobelAppCarregou=true;
