@@ -72,7 +72,7 @@ async function testWithCanvas(){
  domReady();
  assert.equal(added.length,1,'Página com gráficos deve solicitar Chart.js após DOMContentLoaded.');
  assert.match(added[0].src,/chart\.umd\.min\.js$/);
- win.Chart=function Chart(){};
+ win.Chart=function Chart(){};win.Chart.register=function(){};
  added[0].onload();
  assert.strictEqual(await win.biobelChartsReady,win.Chart);
 }
