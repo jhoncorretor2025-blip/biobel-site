@@ -430,6 +430,13 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
           <button type="button" class="supplier-chip" data-filter="maiores" onclick="selecionarFiltroFornecedor('maiores')">💰 Maiores gastos</button>
         </div>
       </div>
+      <div class="supplier-unified-filterbar" role="region" aria-label="Resumo dos filtros de fornecedores">
+        <div id="supplierFilterSummary" class="supplier-filter-summary" aria-live="polite">
+          <span class="supplier-result-count" id="supplierResultCount">Resultados: —</span>
+          <span id="supplierActiveFilterChips"></span>
+        </div>
+        <button type="button" id="supplierClearFilters" class="supplier-filter-clear" onclick="limparFiltrosFornecedores()">Limpar tudo</button>
+      </div>
       <div class="supplier-overview-grid">
         <div class="supplier-overview-card">
           <div class="supplier-overview-title"><span>💳</span><div><strong>Resumo financeiro</strong><small>Pagamentos dos fornecedores</small></div></div>
@@ -559,6 +566,19 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
 <script>
 function entrarFornecedores(){ location.href='../administracao.html'; }
 let filtroFornecedorAtual='todos';
+const chaveFiltrosFornecedor='biobel:filters:fornecedores:v1';
+try{const salvo=JSON.parse(sessionStorage.getItem(chaveFiltrosFornecedor)||'null');if(salvo&&['todos','recorrentes','pendentes','maiores'].includes(salvo.filtro))filtroFornecedorAtual=salvo.filtro;const buscaSalva=document.getElementById('buscaInteligenteFornecedor');if(buscaSalva&&typeof salvo?.busca==='string')buscaSalva.value=salvo.busca;}catch(_e){}
+function salvarFiltrosFornecedores(busca){try{sessionStorage.setItem(chaveFiltrosFornecedor,JSON.stringify({filtro:filtroFornecedorAtual,busca:String(busca||'')}));}catch(_e){}}
+function atualizarResumoFiltrosFornecedores(q,quantidade,total){
+ const count=document.getElementById('supplierResultCount'),chips=document.getElementById('supplierActiveFilterChips');
+ if(count)count.textContent=quantidade+' de '+total+' fornecedor(es)';
+ if(!chips)return;
+ const nomes={recorrentes:'Recorrentes',pendentes:'Com pendências',maiores:'Maiores gastos'};
+ const itens=[];if(q)itens.push({tipo:'busca',texto:'Busca: '+q});if(filtroFornecedorAtual!=='todos')itens.push({tipo:'filtro',texto:nomes[filtroFornecedorAtual]||filtroFornecedorAtual});
+ chips.innerHTML=itens.map(x=>'<span class="supplier-filter-chip">'+esc(x.texto)+' <button type="button" data-remove-filter="'+x.tipo+'" aria-label="Remover '+esc(x.texto)+'">×</button></span>').join('');
+}
+function limparFiltrosFornecedores(){const input=document.getElementById('buscaInteligenteFornecedor');if(input)input.value='';filtroFornecedorAtual='todos';document.querySelectorAll('.supplier-chip').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.filter==='todos'));salvarFiltrosFornecedores('');renderVisaoFornecedores();}
+document.addEventListener('click',function(e){const btn=e.target.closest('[data-remove-filter]');if(!btn)return;if(btn.dataset.removeFilter==='busca'){const input=document.getElementById('buscaInteligenteFornecedor');if(input)input.value='';}else if(btn.dataset.removeFilter==='filtro'){filtroFornecedorAtual='todos';document.querySelectorAll('.supplier-chip').forEach(b=>b.classList.toggle('is-active',b.dataset.filter==='todos'));}renderVisaoFornecedores();});
 
 function alternarModoSimplesFornecedor(){
   const form=document.getElementById('formFornecedorCadastro');
@@ -635,6 +655,7 @@ function atualizarResumoGastosVariaveisFornecedores(){
 
 function selecionarFiltroFornecedor(filtro){
   filtroFornecedorAtual=filtro;
+  salvarFiltrosFornecedores(document.getElementById('buscaInteligenteFornecedor')?.value||'');
   document.querySelectorAll('.supplier-chip').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.filter===filtro));
   renderVisaoFornecedores();
 }
@@ -676,6 +697,7 @@ function renderVisaoFornecedores(){
   });
   const arr=Object.values(grupos);
   const q=(document.getElementById('buscaInteligenteFornecedor')?.value||'').trim().toLowerCase();
+  salvarFiltrosFornecedores(q);
   const maxGasto=arr.length?Math.max(...arr.map(g=>g.total)):0;
   let filtrados=arr.filter(g=>{
     const cad=cadastroMap[g.nome.toLowerCase()]||{};
@@ -692,6 +714,7 @@ function renderVisaoFornecedores(){
     const d=new Date(g.ultimo+'T00:00:00'), dias=Math.floor((Date.now()-d.getTime())/86400000);
     if(dias>45)alertas.push('🔁 '+g.nome+' é recorrente e está há '+dias+' dias sem novo registro.');
   });
+  atualizarResumoFiltrosFornecedores(q,filtrados.length,arr.length);
   const alertBox=document.getElementById('alertasFornecedores');
   if(alertBox)alertBox.innerHTML=alertas.length?'<div class="supplier-alert-title">🚨 Atenção</div>'+alertas.slice(0,6).map(a=>'<div class="supplier-alert-item">'+esc(a)+'</div>').join(''):'<div class="supplier-alert-ok">✅ Nenhum alerta de fornecedor no momento.</div>';
   const cards=document.getElementById('resumoFornecedoresCards');
@@ -706,7 +729,7 @@ function renderVisaoFornecedores(){
       '<div class="supplier-progress"><span style="width:'+pct+'%"></span></div><div class="supplier-summary-foot"><span>💳 '+pct+'% pago'+(g.recorrente?' · 🔁 recorrente':'')+'</span><button type="button" class="btn" onclick="abrirDetalhesFornecedor('+JSON.stringify(g.nome)+')">🧾 Ver histórico</button></div>'+
       (cad.telefone||cad.cnpj?'<div class="supplier-contact">📞 '+esc(cad.telefone||'Não informado')+(cad.cnpj?' · 🏢 '+esc(cad.cnpj):'')+'</div>':'<div class="supplier-contact">⚠️ Cadastro sem telefone/CNPJ</div>')+
     '</article>';
-  }).join(''):'<div class="empty">Nenhum fornecedor encontrado com esses filtros.</div>';
+  }).join(''):'<div class="empty" role="status"><strong>Nenhum fornecedor encontrado.</strong><br>Remova um filtro ou limpe a busca para voltar a ver todos os fornecedores.</div>';
 }
 
 function renderHistoricoFornecedores(){
