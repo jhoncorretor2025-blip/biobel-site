@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
         // Sem internet — tenta achar uma cópia salva antes, pra não ficar com a tela em branco.
         return caches.match(event.request).then((direto)=>{
           if(direto) return direto;
-          // As páginas usam ?v=12.15 para cache-busting, mas os arquivos essenciais
+          // As páginas usam ?v=12.17 para cache-busting, mas os arquivos essenciais
           // são pré-cacheados sem query string. No modo offline, tenta também a URL normalizada.
           const u=new URL(event.request.url);
           u.searchParams.delete('v');
