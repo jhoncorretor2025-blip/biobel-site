@@ -18,7 +18,7 @@ function storageKeys(code){return sortedUnique([...code.matchAll(/localStorage\.
 function publicFunctions(code){return sortedUnique([...code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]));}
 assert.deepEqual(storageKeys(minified),storageKeys(source),'As chaves de localStorage devem ser idênticas entre fonte e build.');
 const sourceFunctionNames=publicFunctions(source);
-const missingGlobalFunctions=sourceFunctionNames.filter(name=>!new RegExp('\\bfunction\\s+'+name.replace(/[$]/g,'\\assert.deepEqual(publicFunctions(minified),publicFunctions(source),'Os nomes de funções globais precisam permanecer no build.');')+'\\s*\\(').test(minified));
+const missingGlobalFunctions=sourceFunctionNames.filter(name=>!minified.includes('function '+name+'('));
 assert.deepEqual(missingGlobalFunctions,[],'Os nomes de funções globais precisam permanecer no build.');
 assert.match(source,/async function exportarAdmExcel[\s\S]{0,220}await window\.biobelEnsureXLSX/,'Exportação Excel precisa carregar XLSX sob demanda.');
 assert.match(source,/fileInput[\s\S]{0,260}await window\.biobelEnsureXLSX/,'Importação de arquivos precisa carregar XLSX sob demanda.');
