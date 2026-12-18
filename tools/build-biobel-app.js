@@ -11,10 +11,10 @@ execFileSync('npx',['--yes','terser@5.39.0',sourcePath,'--format','comments=fals
 const source=fs.readFileSync(sourcePath,'utf8');
 const minified=fs.readFileSync(outputPath,'utf8');
 new vm.Script(minified,{filename:outputPath});
-const functions=[...source.matchAll(/^(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)\\s*\\(/gm)].map(m=>m[1]);
-const missingFunctions=functions.filter(name=>!new RegExp('\\\\bfunction\\\\s+'+name.replace(/[$]/g,'\\\\$&')+'\\\\s*\\(').test(minified));
+const functions=[...source.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]);
+const missingFunctions=functions.filter(name=>!new RegExp('\\bfunction\\s+'+name.replace(/[$]/g,'\\$&')+'\\s*\\(').test(minified));
 if(missingFunctions.length) throw new Error('Funções globais não preservadas no build: '+missingFunctions.join(', '));
-const keys=[...source.matchAll(/localStorage\\.(?:getItem|setItem|removeItem)\\(\\s*['"]([^'"]+)['"]/g)].map(m=>m[1]);
+const keys=[...source.matchAll(/localStorage\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g)].map(m=>m[1]);
 const missingKeys=[...new Set(keys)].filter(key=>!minified.includes(key));
 if(missingKeys.length) throw new Error('Chaves localStorage ausentes no build: '+missingKeys.join(', '));
 if(minified.length>=source.length) throw new Error('A minificação não reduziu o tamanho do arquivo.');
