@@ -69,6 +69,7 @@ function montar(){
  '<div class="biobel-header-tools">'+
  '<div class="biobel-search-wrap"><label for="inputBuscaGlobal" class="sr-only">Buscar no sistema</label><input id="inputBuscaGlobal" type="text" aria-label="Buscar no sistema" placeholder="🔍 Buscar (ex: aluguel, meta...)" autocomplete="off" oninput="renderResultadosBuscaGlobal&&renderResultadosBuscaGlobal()" onfocus="renderResultadosBuscaGlobal&&renderResultadosBuscaGlobal()" style="width:100%;background:#0b1728;border:1px solid #1c2c42;border-radius:8px;padding:7px 10px;font-size:12px;color:#dce5f2;outline:none;"><div id="resultadosBuscaGlobal" style="display:none;position:absolute;top:100%;left:0;right:0;background:#0f172a;border:1px solid #1e2c42;border-radius:10px;margin-top:4px;max-height:320px;overflow-y:auto;z-index:200;"></div></div>'+
  '<span id="connBadge" class="no-print conn-badge conn-connecting" role="status" aria-live="polite">🟡 Conectando...</span>'+
+ '<span id="indicadorUltimoSalvamento" class="no-print" role="status" aria-live="polite"></span>'+
  '<label class="biobel-header-upload no-print">📤 Carregar Excel/CSV<input id="fileInput" type="file" multiple accept=".xlsx,.xls,.csv" class="hidden"></label>'+
  '<div class="biobel-header-more-wrap no-print"><button id="btnHeaderMoreBiobel" type="button" class="biobel-header-more-trigger" aria-expanded="false" aria-controls="biobelHeaderMoreMenu" onclick="toggleMenuCabecalhoBiobel()">Mais opções <span aria-hidden="true">▾</span></button>'+
  '<div id="biobelHeaderMoreMenu" class="biobel-header-more-menu" hidden>'+
