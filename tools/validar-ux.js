@@ -14,6 +14,7 @@ new vm.Script(loader,{filename:'biobel-vendor-loader.js'});
 assert.ok(shell.includes('id="inputBuscaGlobal"'));
 assert.ok(shell.includes('id="fileInput"'));
 assert.ok(shell.includes('id="connBadge"'));
+assert.ok(shell.includes('id="indicadorUltimoSalvamento"'));
 assert.ok(shell.includes('id="btnHeaderMoreBiobel"'));
 assert.ok(shell.includes('id="biobelHeaderMoreMenu"'));
 assert.ok(shell.includes('Backup e cópias'));
