@@ -56,3 +56,11 @@
 - Apresentação quadrada 1:1 com fundo claro via CSS e object-fit: contain nos cards e no modal, preservando a arte inteira sem cortar os produtos.
 - Mantidas como pendentes as imagens de Combo Bronze, Presentes masculinos de Natal e Lembrancinhas de Natal.
 - Atualizados os identificadores de cache e versão para v1.0.6.
+
+
+## v1.0.7 — 18/12/2026
+- Vinculadas as imagens reais de Combo Hidra Mais Bronze, Presentes masculinos de Natal e Lembrancinhas de Natal aos respectivos produtos.
+- Removido o estado de foto pendente dos três produtos; os seis produtos adicionados na rodada 5/6 agora têm imagem vinculada.
+- Aplicado enquadramento 1:1 com fundo claro e object-fit: contain nos cards e modal, sem recortar a imagem.
+- Nenhum produto ou preço foi criado ou alterado.
+- Atualizados os identificadores de cache e versão para v1.0.7.

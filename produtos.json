@@ -80,7 +80,7 @@
     "preco": 89.99,
     "precoAntigo": null,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/combo-bronze.jpg",
     "descricaoCurta": "Brilho para corpo, rosto e cabelo, com cheirinho de amêndoas caramelizadas.",
     "paraQuem": "Consulte a equipe Biobel para escolher a opção mais adequada.",
     "modoDeUso": "Consulte as instruções indicadas na embalagem do produto.",
@@ -89,9 +89,9 @@
     "selo": "Novidade",
     "condicaoPreco": "no Pix",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": false,
-    "postInstagram": "https://www.instagram.com/p/DhBLFuGkZtJ/"
+    "postInstagram": "https://www.instagram.com/p/DhBLFuGkZtJ/",
+    "imagemClasse": "combo-bronze"
   },
   {
     "id": "kit-malbec-presente",
@@ -143,7 +143,7 @@
     "precoMinimo": 29.99,
     "precoMaximo": 100,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/presentes-masculinos.jpg",
     "descricaoCurta": "Opções masculinas para diferentes gostos, com valores de R$ 29,99 a R$ 100,00.",
     "paraQuem": "Para quem procura um presente masculino em diferentes faixas de preço.",
     "modoDeUso": "Fale com a equipe Biobel pelo WhatsApp para escolher a opção ideal.",
@@ -151,10 +151,10 @@
     "reserva": "A escolha e a disponibilidade são confirmadas pelo WhatsApp.",
     "selo": "Novidade",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": true,
     "condicaoPreco": "a partir de R$ 29,99 · até R$ 100,00",
-    "postInstagram": "https://www.instagram.com/p/DhDfEppEUUi/"
+    "postInstagram": "https://www.instagram.com/p/DhDfEppEUUi/",
+    "imagemClasse": "presentes-masculinos"
   },
   {
     "id": "lembrancinhas-natal",
@@ -166,7 +166,7 @@
     "precoMinimo": 19.99,
     "precoMaximo": 29.99,
     "tamanho": null,
-    "foto": null,
+    "foto": "imagens/lembrancinhas.jpg",
     "descricaoCurta": "Mimos de Natal com valores a partir de R$ 19,99 e opções até R$ 29,99.",
     "paraQuem": "Para quem procura pequenas lembranças de Natal.",
     "modoDeUso": "Fale com a equipe Biobel pelo WhatsApp para escolher as opções disponíveis.",
@@ -174,9 +174,9 @@
     "reserva": "A escolha e a disponibilidade são confirmadas pelo WhatsApp.",
     "selo": "Novidade",
     "novidade": true,
-    "imagemPendente": true,
     "somenteConsulta": true,
     "condicaoPreco": "a partir de R$ 19,99 · opções até R$ 29,99",
-    "postInstagram": "https://www.instagram.com/p/Dg-vhHQkfZP/"
+    "postInstagram": "https://www.instagram.com/p/Dg-vhHQkfZP/",
+    "imagemClasse": "lembrancinhas"
   }
 ]
