@@ -1,3 +1,11 @@
+## v12.17 — 18/12/2026
+- ⚡ **XLSX sob demanda:** a biblioteca só é baixada ao importar/exportar arquivos Excel ou quando a leitura/comparação precisa do fallback XLSX; os caminhos Google Visualization e Apps Script continuam sem depender dela.
+- 📊 **Chart.js sob demanda:** o carregador verifica se a página contém gráficos e solicita a biblioteca somente nesses casos; a inicialização do painel aguarda a disponibilidade para não tentar desenhar antes do carregamento.
+- 🧩 **Núcleo minificado:** build Terser sem compressão e sem renomeação de identificadores; o arquivo-fonte `biobel-app.js` permanece disponível e o build verifica sintaxe, funções globais e chaves de localStorage.
+- 🛡️ **Compatibilidade:** mantida a ordem dos módulos clássicos e o uso de funções globais para handlers HTML; não foram alteradas chaves nem dados salvos.
+- 🧪 **Testes de regressão:** QA verifica sintaxe, API global, chaves de localStorage, ordem dos módulos e carregamento tardio de XLSX/Chart.js.
+- ♻️ **Cache e versão:** shell, Service Worker, carregador de bibliotecas e páginas alinhados à v12.17.
+
 ## v12.16 — 18/12/2026
 - 🔐 **Tela de login:** botão mostrar senha corrigido com classe própria e alvo de 44×44 px; inputs com fonte mínima de 16 px; erro com `role="alert"`, `aria-describedby` e estado inválido; foco visível reforçado.
 - ⏸️ **Timers:** intervalos de atualização periódica do Dashboard e da Administração são interrompidos quando a aba fica oculta e retomados ao voltar, sem alterar dados nem chaves do armazenamento.
