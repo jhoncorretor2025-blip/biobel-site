@@ -197,3 +197,33 @@ html{scroll-padding-top:calc(var(--biobel-header-offset,112px) + 10px);scroll-be
  html{scroll-behavior:auto}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* v1.0.10 — correções de regressões responsivas e modal */
+:root{--biobel-mobile-header-height:113px}
+html{scroll-padding-top:87px}
+.main-nav[hidden],.filter-options[hidden]{display:none!important}
+.filter-toggle{display:none}
+.detail-layout>div:first-child{min-width:0;max-width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:14px;background:#fbf8f5}
+.detail-layout>div:first-child img{display:block;width:100%;height:100%;max-width:100%;max-height:320px;aspect-ratio:1/1;object-fit:contain;transform:none!important;transform-origin:center;padding:12px;overflow:hidden}
+.detail-layout>div:first-child .product-photo-placeholder{max-width:100%;overflow:hidden}
+.clear-bag{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:10px}
+#sendOrder:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+@media(max-width:700px){
+ .site-header{padding-top:env(safe-area-inset-top,0px)}
+ .header-main{min-height:112px}
+ html{scroll-padding-top:calc(var(--biobel-mobile-header-height) + env(safe-area-inset-top,0px))}
+ .header-tools .search-box input,.catalog-search input,input[type="search"],input[type="text"],input[type="email"],input[type="tel"],input[type="number"],select,textarea{font-size:16px!important}
+ .select-wrap select{font-size:16px!important}
+ .clear-bag{min-height:44px;padding:10px 14px}
+ .detail-layout>div:first-child{aspect-ratio:1/1;max-height:320px}
+ .detail-layout>div:first-child img{height:100%;max-height:320px;transform:none!important;object-fit:contain}
+ .modal-panel{overflow-x:hidden}
+ .filter-toggle{display:flex}
+}
+@media(min-width:701px){
+ .site-header{padding-top:0}
+ .main-nav{display:flex}
+ .filter-toggle{display:none!important}
+ .filter-options{display:grid!important}
+}

@@ -1,3 +1,13 @@
+## v1.0.10 — 18/12/2026
+- 🖥️ Menu e filtros sincronizados com o breakpoint de 700px via matchMedia/resize: navegação e filtros permanecem utilizáveis em tablet, paisagem e desktop; controles mobile fechados ficam hidden/inert apenas no mobile.
+- 🖼️ Modal de produto: imagem contida em wrapper com overflow hidden, sem transform scale, preservando texto e evitando overflow.
+- 📏 Cabeçalho mobile com safe-area-top e altura estrutural definida em 113px; scroll-padding-top usa a mesma medida mais a safe area para posicionar âncoras abaixo do header.
+- 📱 Inputs, buscas e selects com fonte mínima de 16px em telas mobile para evitar zoom automático no iPhone.
+- 🛍️ “Limpar sacola” com alvo mínimo de 44px; “Enviar pedido no WhatsApp” desabilitado e marcado aria-disabled quando a sacola está vazia.
+- 🔎 Atalho “Buscar” rola até o catálogo e só então foca o campo, com suporte a reduced motion e fallback de conclusão da rolagem.
+- ♿ Sacola exposta como dialog modal com role=dialog/aria-modal; HTML recebe instrução adicional de revalidação e todos os recursos públicos passam para v1.0.10.
+- 🔒 Produtos, preços, links/destino do WhatsApp e layout desktop preservados.
+
 # Changelog — Site público Biobel
 ## v1.0.2 — 18/12/2026
 - Cache-busting com query de versão nos CSS, JS e JSON, metatags de revalidação e versão pública atualizada.

@@ -18,7 +18,7 @@ function saveCart(){localStorage.setItem(KEY,JSON.stringify(state.cart));renderC
 function wa(text){return 'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(text)}
 function toast(msg){const el=$('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2300)}
 function escapeAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function img(p){if(!p.foto)return '<div class="product-photo-placeholder" role="img" aria-label="Foto não cadastrada para '+escapeAttr(p.nome)+'"><span>Imagem não cadastrada</span></div>';const src=p.foto+(p.foto.includes('?')?'&':'?')+'v=1.0.9';const alt='Foto do produto '+p.nome+' da marca '+p.marca+', categoria '+p.categoria+', na Biobel Cosméticos';return '<img class="product-photo photo-'+escapeAttr(p.imagemClasse||'padrao')+'" src="'+escapeAttr(src)+'" alt="'+escapeAttr(alt)+'" loading="lazy" decoding="async">'}
+function img(p){if(!p.foto)return '<div class="product-photo-placeholder" role="img" aria-label="Foto não cadastrada para '+escapeAttr(p.nome)+'"><span>Imagem não cadastrada</span></div>';const src=p.foto+(p.foto.includes('?')?'&':'?')+'v=1.0.10';const alt='Foto do produto '+p.nome+' da marca '+p.marca+', categoria '+p.categoria+', na Biobel Cosméticos';return '<img class="product-photo photo-'+escapeAttr(p.imagemClasse||'padrao')+'" src="'+escapeAttr(src)+'" alt="'+escapeAttr(alt)+'" loading="lazy" decoding="async">'}
 function priceMarkup(p){const current=unitPrice(p);if(current==null){if(p.precoMinimo!=null)return '<div class="product-price"><strong>A partir de '+money(p.precoMinimo)+'</strong>'+(p.precoMaximo!=null?'<small>até '+money(p.precoMaximo)+'</small>':'')+(p.condicaoPreco?'<small>'+p.condicaoPreco+'</small>':'')+'</div>';return '<p class="product-price"><strong>Preço sob consulta</strong></p>'}const d=discount(p),old=p.precoAntigo!=null&&p.precoAntigo>current?'<span class="old-price">'+money(p.precoAntigo)+'</span>':'',pix=Number.isFinite(p.precoPix)?'<div class="pix-price"><span>Preço no Pix</span><strong>'+money(p.precoPix)+'</strong></div>':'',valid=p.validadeOferta?'<small class="offer-validity">Oferta válida até '+escapeAttr(p.validadeOferta)+'</small>':'';return '<div class="product-price">'+(d?'<span class="discount">-'+d+'% OFF</span>':'')+old+'<strong>'+money(current)+'</strong>'+(p.condicaoPreco?'<small>'+escapeAttr(p.condicaoPreco)+'</small>':'')+pix+valid+'</div>'}
 function card(p){return '<article class="product-card"><button type="button" class="product-image" data-detail="'+p.id+'" aria-label="Ver detalhes de '+escapeAttr(p.nome)+'">'+img(p)+'</button><div class="product-content">'+(p.novidade?'<span class="product-new">Novidade</span>':'')+'<span class="product-brand">'+p.marca+'</span><h3>'+p.nome+'</h3><p>'+p.descricaoCurta+'</p>'+priceMarkup(p)+'<div class="product-actions">'+(p.preco==null||p.somenteConsulta?'<button class="consult-btn" data-consult="'+p.id+'">Escolher pelo WhatsApp</button>':'<button class="add-btn" data-add="'+p.id+'">＋ Adicionar</button>')+'<button class="details-btn" data-detail="'+p.id+'">Detalhes</button>'+'</div></div></article>'}
 function filtered(){return sortProducts(filterProducts(state.products,{q:state.query,categoria:state.categoria,marca:state.marca}),state.sort)}
@@ -27,7 +27,7 @@ function renderFilters(){const cats=[...new Set(state.products.map(p=>p.categori
 function renderChips(){$('activeFilters').innerHTML=(state.categoria?'<button class="filter-chip" data-clear="categoria">'+state.categoria+' ×</button>':'')+(state.marca?'<button class="filter-chip" data-clear="marca">'+state.marca+' ×</button>':'')+(state.query?'<button class="filter-chip" data-clear="query">Busca: '+state.query+' ×</button>':'')}
 function add(id){state.cart[id]=(state.cart[id]||0)+1;saveCart();toast('Produto adicionado à sacola!')}
 function setQty(id,n){if(n<=0)delete state.cart[id];else state.cart[id]=n;saveCart()}
-function renderCart(){const count=Object.values(state.cart).reduce((a,b)=>a+b,0);$('bagCount').textContent=count;$('mobileBagCount').textContent=count;const lines=state.products.filter(p=>state.cart[p.id]);$('bagItems').innerHTML=lines.length?lines.map(p=>{const unit=unitPrice(p),old=p.precoAntigo!=null&&unit!=null&&p.precoAntigo>unit,sub=unit==null?'Subtotal a confirmar':money(unit*state.cart[p.id]),saved=old?'<small class="bag-line-saving">Economia: '+money((p.precoAntigo-unit)*state.cart[p.id])+'</small>':'';return '<div class="bag-line"><div><h4>'+escapeAttr(p.nome)+'</h4><small>'+(unit==null?(p.precoMinimo!=null?'A partir de '+money(p.precoMinimo):'Preço a confirmar'):money(unit))+' · '+sub+'</small>'+saved+'</div><div class="bag-line-actions"><div class="qty-control"><button type="button" data-qty="'+p.id+'" data-delta="-1" aria-label="Diminuir quantidade de '+escapeAttr(p.nome)+'">−</button><b aria-live="polite">'+state.cart[p.id]+'</b><button type="button" data-qty="'+p.id+'" data-delta="1" aria-label="Aumentar quantidade de '+escapeAttr(p.nome)+'">+</button></div><button type="button" class="remove-item" data-remove="'+p.id+'" aria-label="Remover '+escapeAttr(p.nome)+' da sacola">Remover</button></div></div>'}).join(''):'<p class="loading">Sua sacola está vazia. Adicione produtos para montar o pedido.</p>';$('bagSubtotal').textContent=money(cartTotal(state.products,state.cart));const saved=savings(state.products,state.cart);$('bagSavings').textContent=saved>0?'Você economiza '+money(saved)+' nesta sacola.':'';$('bagSavings').hidden=saved<=0}
+function renderCart(){const count=Object.values(state.cart).reduce((a,b)=>a+b,0);$('bagCount').textContent=count;$('mobileBagCount').textContent=count;$('sendOrder').disabled=count===0;$('sendOrder').setAttribute('aria-disabled',String(count===0));const lines=state.products.filter(p=>state.cart[p.id]);$('bagItems').innerHTML=lines.length?lines.map(p=>{const unit=unitPrice(p),old=p.precoAntigo!=null&&unit!=null&&p.precoAntigo>unit,sub=unit==null?'Subtotal a confirmar':money(unit*state.cart[p.id]),saved=old?'<small class="bag-line-saving">Economia: '+money((p.precoAntigo-unit)*state.cart[p.id])+'</small>':'';return '<div class="bag-line"><div><h4>'+escapeAttr(p.nome)+'</h4><small>'+(unit==null?(p.precoMinimo!=null?'A partir de '+money(p.precoMinimo):'Preço a confirmar'):money(unit))+' · '+sub+'</small>'+saved+'</div><div class="bag-line-actions"><div class="qty-control"><button type="button" data-qty="'+p.id+'" data-delta="-1" aria-label="Diminuir quantidade de '+escapeAttr(p.nome)+'">−</button><b aria-live="polite">'+state.cart[p.id]+'</b><button type="button" data-qty="'+p.id+'" data-delta="1" aria-label="Aumentar quantidade de '+escapeAttr(p.nome)+'">+</button></div><button type="button" class="remove-item" data-remove="'+p.id+'" aria-label="Remover '+escapeAttr(p.nome)+' da sacola">Remover</button></div></div>'}).join(''):'<p class="loading">Sua sacola está vazia. Adicione produtos para montar o pedido.</p>';$('bagSubtotal').textContent=money(cartTotal(state.products,state.cart));const saved=savings(state.products,state.cart);$('bagSavings').textContent=saved>0?'Você economiza '+money(saved)+' nesta sacola.':'';$('bagSavings').hidden=saved<=0}
 let returnFocus=null,lockedScroll='';
 function lockPage(){if(lockedScroll==='__locked__')return;lockedScroll=document.body.style.overflow;document.body.style.overflow='hidden';if(lockedScroll==='')lockedScroll='__locked__'}
 function unlockPage(){if(lockedScroll==='__locked__')document.body.style.overflow='';else if(lockedScroll!=='')document.body.style.overflow=lockedScroll;lockedScroll=''}
@@ -42,14 +42,102 @@ function detail(p){const d=discount(p),related=state.products.filter(x=>x.id!==p
 function sendOrder(){const lines=state.products.filter(p=>state.cart[p.id]);if(!lines.length){toast('Sua sacola está vazia.');return}const saved=savings(state.products,state.cart);const text=['Olá, Biobel! Gostaria de fazer este pedido:','',...lines.map(p=>'- '+p.nome+' | qtd. '+state.cart[p.id]+' | '+(unitPrice(p)==null?'preço/faixa a confirmar':money(unitPrice(p)*state.cart[p.id]))),'','Subtotal estimado: '+money(cartTotal(state.products,state.cart)),...(saved>0?['Economia estimada: '+money(saved)]:[]),'Itens com preço sob consulta e disponibilidade devem ser confirmados pela equipe.'];window.open(wa(text.join('\\n')),'_blank','noopener')}
 let searchScrollPending=false;
 function syncQuery(v){state.query=v;$('buscaTopo').value=v;$('buscaCatalogo').value=v;render();if(v.trim()&&!searchScrollPending){searchScrollPending=true;requestAnimationFrame(()=>{$('produtos').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});searchScrollPending=false})}}
-function initEvents(){ function setMenu(open){$('mainNav').classList.toggle('open',open);$('mainNav').inert=!open;$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'Fechar menu':'Abrir menu');$('menuToggle').textContent=open?'✕':'☰'}
-$('menuToggle').addEventListener('click',()=>setMenu(!$('mainNav').classList.contains('open')));$('mainNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
-$('filterToggle').addEventListener('click',()=>{const open=$('filterToggle').getAttribute('aria-expanded')!=='true';$('filterToggle').setAttribute('aria-expanded',String(open));$('filterOptions').hidden=!open});$('filterOptions').hidden=true;
-$('buscaTopo').addEventListener('input',e=>syncQuery(e.target.value));$('buscaCatalogo').addEventListener('input',e=>syncQuery(e.target.value));$('filtroCategoria').addEventListener('change',e=>{state.categoria=e.target.value;render()});$('filtroMarca').addEventListener('change',e=>{state.marca=e.target.value;render()});$('ordenacao').addEventListener('change',e=>{state.sort=e.target.value;render()});
-$('abrirSacola').addEventListener('click',openBag);$('mobileBag').addEventListener('click',openBag);$('fecharSacola').addEventListener('click',closeBag);$('drawerBackdrop').addEventListener('click',closeBag);$('sendOrder').addEventListener('click',sendOrder);$('clearBag').addEventListener('click',()=>{state.cart={};saveCart()});$('mobileSearch').addEventListener('click',()=>{document.getElementById('produtos').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
-$('fecharProduto').addEventListener('click',closeModal);$('productModal').addEventListener('click',e=>{if(e.target===$('productModal'))closeModal()});document.addEventListener('keydown',e=>{const overlay=activeOverlay();if(!overlay)return;if(e.key==='Escape'){e.preventDefault();if(overlay===$('productModal'))closeModal();else closeBag()}else if(e.key==='Tab')trapFocus(e,overlay)});
-document.addEventListener('click',e=>{const addBtn=e.target.closest('[data-add]'),detailBtn=e.target.closest('[data-detail]'),consultBtn=e.target.closest('[data-consult]'),qty=e.target.closest('[data-qty]'),remove=e.target.closest('[data-remove]'),brand=e.target.closest('[data-brand]'),clear=e.target.closest('[data-clear]');if(addBtn){add(addBtn.dataset.add);if($('productModal').classList.contains('open'))closeModal()}else if(detailBtn){const p=state.products.find(x=>x.id===detailBtn.dataset.detail);if(p)detail(p)}else if(consultBtn){const p=state.products.find(x=>x.id===consultBtn.dataset.consult);if(p)consult(p)}else if(qty){setQty(qty.dataset.qty,state.cart[qty.dataset.qty]+Number(qty.dataset.delta))}else if(remove){setQty(remove.dataset.remove,0);toast('Produto removido da sacola.')}else if(brand){state.marca=brand.dataset.brand;$('filtroMarca').value=state.marca;document.getElementById('produtos').scrollIntoView();render()}else if(clear){state[clear.dataset.clear]='';if(clear.dataset.clear==='query')syncQuery('');else render()}})
+let responsiveMobile=null;
+function syncResponsiveControls(){
+ const mobile=window.matchMedia('(max-width: 700px)').matches;
+ if(responsiveMobile!==mobile){
+  responsiveMobile=mobile;
+  $('mainNav').classList.remove('open');
+  $('menuToggle').setAttribute('aria-expanded','false');
+  $('menuToggle').setAttribute('aria-label','Abrir menu');
+  $('menuToggle').textContent='☰';
+  $('filterToggle').setAttribute('aria-expanded','false');
+ }
+ const menuOpen=mobile&&$('mainNav').classList.contains('open');
+ $('menuToggle').hidden=!mobile;
+ $('mainNav').hidden=mobile&&!menuOpen;
+ $('mainNav').inert=mobile&&!menuOpen;
+ $('filterToggle').hidden=!mobile;
+ const filtersOpen=mobile&&$('filterToggle').getAttribute('aria-expanded')==='true';
+ $('filterOptions').hidden=mobile&&!filtersOpen;
+ $('filterOptions').inert=mobile&&!filtersOpen;
 }
-async function start(){try{$('mainNav').inert=true;$('bagDrawer').inert=true;$('productModal').inert=true;$('filterOptions').hidden=true;const res=await fetch('produtos.json?v=1.0.9',{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);state.products=await res.json();renderFilters();render();renderCart();initEvents()}catch(e){console.error('Falha ao carregar catálogo Biobel:',e);$('productsGrid').innerHTML='<p class="loading">Não foi possível carregar o catálogo. Tente novamente mais tarde ou fale pelo WhatsApp.</p>';$('ofertasGrid').innerHTML='<p class="loading">Catálogo temporariamente indisponível.</p>';initEvents()}}
+function focusCatalogSearchAfterScroll(){
+ const target=$('produtos'),input=$('buscaCatalogo');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced){target.scrollIntoView({behavior:'auto',block:'start'});input.focus({preventScroll:true});return}
+ let completed=false;
+ const finish=()=>{if(completed)return;completed=true;document.removeEventListener('scrollend',finish);input.focus({preventScroll:true})};
+ document.addEventListener('scrollend',finish,{once:true});
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+ window.setTimeout(finish,900);
+}
+function initEvents(){
+ const mq=window.matchMedia('(max-width: 700px)');
+ syncResponsiveControls();
+ if(mq.addEventListener)mq.addEventListener('change',syncResponsiveControls);else if(mq.addListener)mq.addListener(syncResponsiveControls);
+ window.addEventListener('resize',syncResponsiveControls,{passive:true});
+ function setMenu(open){
+  const mobile=window.matchMedia('(max-width: 700px)').matches;
+  const expanded=mobile&&open;
+  $('mainNav').classList.toggle('open',expanded);
+  $('mainNav').hidden=mobile&&!expanded;
+  $('mainNav').inert=mobile&&!expanded;
+  $('menuToggle').setAttribute('aria-expanded',String(expanded));
+  $('menuToggle').setAttribute('aria-label',expanded?'Fechar menu':'Abrir menu');
+  $('menuToggle').textContent=expanded?'✕':'☰';
+ }
+ $('menuToggle').addEventListener('click',()=>setMenu(!$('mainNav').classList.contains('open')));
+ $('mainNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+ $('filterToggle').addEventListener('click',()=>{
+  const open=$('filterToggle').getAttribute('aria-expanded')!=='true';
+  $('filterToggle').setAttribute('aria-expanded',String(open));
+  $('filterOptions').hidden=!open;
+  $('filterOptions').inert=!open;
+ });
+ $('buscaTopo').addEventListener('input',e=>syncQuery(e.target.value));
+ $('buscaCatalogo').addEventListener('input',e=>syncQuery(e.target.value));
+ $('filtroCategoria').addEventListener('change',e=>{state.categoria=e.target.value;render()});
+ $('filtroMarca').addEventListener('change',e=>{state.marca=e.target.value;render()});
+ $('ordenacao').addEventListener('change',e=>{state.sort=e.target.value;render()});
+ $('abrirSacola').addEventListener('click',openBag);
+ $('mobileBag').addEventListener('click',openBag);
+ $('fecharSacola').addEventListener('click',closeBag);
+ $('drawerBackdrop').addEventListener('click',closeBag);
+ $('sendOrder').addEventListener('click',sendOrder);
+ $('clearBag').addEventListener('click',()=>{state.cart={};saveCart()});
+ $('mobileSearch').addEventListener('click',focusCatalogSearchAfterScroll);
+ $('fecharProduto').addEventListener('click',closeModal);
+ $('productModal').addEventListener('click',e=>{if(e.target===$('productModal'))closeModal()});
+ document.addEventListener('keydown',e=>{
+  const overlay=activeOverlay();if(!overlay)return;
+  if(e.key==='Escape'){e.preventDefault();if(overlay===$('productModal'))closeModal();else closeBag()}
+  else if(e.key==='Tab')trapFocus(e,overlay);
+ });
+ document.addEventListener('click',e=>{
+  const addBtn=e.target.closest('[data-add]'),detailBtn=e.target.closest('[data-detail]'),consultBtn=e.target.closest('[data-consult]'),qty=e.target.closest('[data-qty]'),remove=e.target.closest('[data-remove]'),brand=e.target.closest('[data-brand]'),clear=e.target.closest('[data-clear]');
+  if(addBtn){add(addBtn.dataset.add);if($('productModal').classList.contains('open'))closeModal()}
+  else if(detailBtn){const p=state.products.find(x=>x.id===detailBtn.dataset.detail);if(p)detail(p)}
+  else if(consultBtn){const p=state.products.find(x=>x.id===consultBtn.dataset.consult);if(p)consult(p)}
+  else if(qty){setQty(qty.dataset.qty,state.cart[qty.dataset.qty]+Number(qty.dataset.delta))}
+  else if(remove){setQty(remove.dataset.remove,0);toast('Produto removido da sacola.')}
+  else if(brand){state.marca=brand.dataset.brand;$('filtroMarca').value=state.marca;document.getElementById('produtos').scrollIntoView();render()}
+  else if(clear){state[clear.dataset.clear]='';if(clear.dataset.clear==='query')syncQuery('');else render()}
+ });
+}
+async function start(){
+ try{
+  syncResponsiveControls();
+  $('bagDrawer').inert=true;$('productModal').inert=true;$('drawerBackdrop').inert=true;
+  const res=await fetch('produtos.json?v=1.0.10',{cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  state.products=await res.json();renderFilters();render();renderCart();initEvents();
+ }catch(e){
+  console.error('Falha ao carregar catálogo Biobel:',e);
+  $('productsGrid').innerHTML='<p class="loading">Não foi possível carregar o catálogo. Tente novamente mais tarde ou fale pelo WhatsApp.</p>';
+  $('ofertasGrid').innerHTML='<p class="loading">Catálogo temporariamente indisponível.</p>';
+  initEvents();
+ }
+}
 start();
 })();
