@@ -980,7 +980,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
    if(cal&&out&&cal.children.length){out.innerHTML=Array.from(cal.children).slice(0,5).map(el=>'<span class="biobel-calendar-chip">'+el.innerText.replace(/\s+/g,' ').trim()+'</span>').join('')||'<span class="biobel-calendar-chip">Nenhum evento próximo.</span>';}
   }catch(e){console.warn('Dashboard compacto:',e);}
  }
- window.addEventListener('biobel:data-updated',()=>setTimeout(renderCompact,700));setTimeout(renderCompact,2200);setInterval(renderCompact,60000);
+ window.addEventListener('biobel:data-updated',()=>setTimeout(renderCompact,700));setTimeout(renderCompact,2200);window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(renderCompact,60000):setInterval(renderCompact,60000);
  async function atualizarClimaKpiCompacto(){
   try{
    const el=document.getElementById('kpiClimaCard'), sub=document.getElementById('kpiClimaCardSub'); if(!el)return;
@@ -1010,7 +1010,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
   }catch(e){console.warn('KPI clima:',e);}
  }
  window.addEventListener('biobel:data-updated',()=>setTimeout(atualizarClimaKpiCompacto,500));
- setTimeout(atualizarClimaKpiCompacto,1800); setInterval(atualizarClimaKpiCompacto,60000);
+ setTimeout(atualizarClimaKpiCompacto,1800); window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(atualizarClimaKpiCompacto,60000):setInterval(atualizarClimaKpiCompacto,60000);
  // Detecção automática do clima de hoje (marca o dia em "biobel_clima_dias", usado na análise clima x vendas e no modo chuva).
  // Estava SEM CHAMADA desde 29/09, quando o sistema foi dividido em páginas: a chamada original ficava no fim do arquivo único.
  function detectarClimaDeHoje(){
@@ -1020,7 +1020,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
    if(linhaClima&&cTxt&&cTxt.textContent) linhaClima.textContent=cTxt.textContent;
   }); }catch(e){}
  }
- setTimeout(detectarClimaDeHoje,2500); setInterval(detectarClimaDeHoje,30*60*1000);   // a cada 30 min: vira o dia com a tela aberta e ela marca o dia novo
+ setTimeout(detectarClimaDeHoje,2500); window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(detectarClimaDeHoje,30*60*1000):setInterval(detectarClimaDeHoje,30*60*1000);   // a cada 30 min: vira o dia com a tela aberta e ela marca o dia novo
 })();
 </script>
 <script>
@@ -1460,7 +1460,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
  }
  window.addEventListener("biobel:data-updated",function(){setTimeout(atualizarVendaHojeMini,300);});
  setTimeout(atualizarVendaHojeMini,1200);
- setInterval(atualizarVendaHojeMini,60000);
+ window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(atualizarVendaHojeMini,60000):setInterval(atualizarVendaHojeMini,60000);
 })();
 </script>
 <script src="biobel-meta-coletiva.js?v=12.16"></script>
