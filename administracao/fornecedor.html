@@ -753,7 +753,7 @@ function renderHistoricoFornecedores(){
   const el=document.getElementById('historicoFornecedores');
   if(!el)return;
   el.innerHTML=rows.length?
-  '<table class="table"><thead><tr><th>Fornecedor</th><th>Boletos</th><th>Total</th><th>Pendentes</th><th>Último vencimento</th><th>Marcas</th><th>Ações</th></tr></thead><tbody>'+
+  '<div class="table-wrap"><table class="table"><thead><tr><th>Fornecedor</th><th>Boletos</th><th>Total</th><th>Pendentes</th><th>Último vencimento</th><th>Marcas</th><th>Ações</th></tr></thead><tbody>'+
   rows.map(g=>{
     const cad=cadastro.fornecedores.find(f=>String(f.nome||'').trim().toLowerCase()===g.nome.toLowerCase());
     const acoes=cad?
@@ -761,7 +761,7 @@ function renderHistoricoFornecedores(){
       :'<div class="historico-fornecedor-acoes"><button type="button" onclick="mostrarAbaFornecedor(\'cadastro\');setTimeout(()=>{const el=document.getElementById(\'novoFornecedorCadastroNome\');if(el){el.value='+JSON.stringify(g.nome)+';el.focus();}},80)" aria-label="Cadastrar '+esc(g.nome)+'">➕ Cadastrar</button></div>';
     return '<tr><td><strong>'+esc(g.nome)+'</strong></td><td>'+g.qtd+'</td><td>'+money(g.total)+'</td><td><span class="badge '+(g.pendentes?'warn':'ok')+'">'+g.pendentes+'</span></td><td>'+esc(g.ult||'—')+'</td><td>'+esc([...g.marcas].join(', ')||'—')+'</td><td>'+acoes+'</td></tr>';
   }).join('')+
-  '</tbody></table>':'<div class="empty">Nenhum boleto com fornecedor identificado.</div>';
+  '</tbody></table></div>':'<div class="empty">Nenhum boleto com fornecedor identificado.</div>';
 }
 function renderAnaliseTiposProdutos(){
   const boletos=typeof getBoletos==='function'?getBoletos():[];
