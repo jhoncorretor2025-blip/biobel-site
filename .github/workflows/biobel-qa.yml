@@ -27,6 +27,8 @@ jobs:
         run: node tools/check-version.js
       - name: Testar carregamento sob demanda, API global e salvamento
         run: node tools/validar-performance.js
+      - name: Validar UX, mobile e acessibilidade
+        run: node tools/validar-ux.js
       - name: Validar páginas
         shell: bash
         run: |
@@ -45,6 +47,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Build minificado já está atualizado."
           else
-            git commit -m "Build Biobel v12.17 minificado"
+            git commit -m "Build Biobel v12.18 minificado"
             git push
           fi
