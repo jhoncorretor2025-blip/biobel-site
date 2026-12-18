@@ -25,6 +25,8 @@ jobs:
         run: node tools/build-biobel-app.js
       - name: Verificar versionamento
         run: node tools/check-version.js
+      - name: Testar carregamento sob demanda, API global e salvamento
+        run: node tools/validar-performance.js
       - name: Validar páginas
         shell: bash
         run: |
