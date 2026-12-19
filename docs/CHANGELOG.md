@@ -1,3 +1,8 @@
+## v12.22 — Ranking e dia da semana em Acima ou Abaixo da Média
+- Cada dia agora exibe sua posição global de faturamento do mês (1º, 2º, 3º...), à esquerda da data, nas colunas Acima, Perto da média e Muito abaixo, além dos dias atípicos.
+- A data passa a mostrar também o dia da semana por extenso, por exemplo: 16.12 (quarta).
+- Classificações, média mensal, meta diária e valores permanecem com os cálculos existentes.
+
 ## v12.21 — 19/12/2026
 - 🎟️ **Ticket médio pessoal:** hoje, semana e mês, pelo faturamento individual dividido pelos atendimentos/vendas identificados.
 - 🧾 **Atendimentos e produtos:** quantidade de vendas/atendimentos por período e itens vendidos no mês, incluindo média de itens por venda quando a quantidade está preenchida na planilha.
