@@ -36,8 +36,8 @@
   return {attendances:rows.length,ticket:rows.length?total/rows.length:null,items,itemsKnown:known.length,itemsPerSale:known.length?items/known.length:null};
  }
  function hourBand(v){
-  const h=Number(v?.horario);
-  if(Number.isFinite(h)&&h>=0&&h<1){const hour=Math.floor(h*24);if(hour<12)return 'manha';if(hour<14)return 'meio-dia';if(hour<18)return 'tarde';return 'noite';}
+  const raw=v?.horario,h=Number(raw);
+  if(raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(h)&&h>=0&&h<1){const hour=Math.floor(h*24);if(hour<12)return 'manha';if(hour<14)return 'meio-dia';if(hour<18)return 'tarde';return 'noite';}
   const t=norm(v?.turno);
   if(t==='manha'||t==='manhã')return 'manha';if(t==='meio-dia'||t==='meio dia')return 'meio-dia';if(t==='tarde')return 'tarde';return null;
  }
@@ -121,7 +121,7 @@
    </div>
    <div class="mv-grid">
     <section class="mv-card"><h3>🎟️ Meu ticket médio</h3><div class="mv-rank-row"><span>Hoje</span><strong>${ticketText(statsToday)}</strong></div><div class="mv-rank-row"><span>Semana</span><strong>${ticketText(statsWeek)}</strong></div><div class="mv-rank-row"><span>Mês</span><strong>${ticketText(statsMonth)}</strong></div><p class="mv-note">Faturamento pessoal ÷ atendimentos/vendas registrados no período.</p></section>
-    <section class="mv-card"><h3>🧾 Atendimentos e produtos</h3><div class="mv-rank-row"><span>Atendimentos hoje</span><strong>${statsToday.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos semana</span><strong>${statsWeek.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos mês</span><strong>${statsMonth.attendances}</strong></div><p class="mv-note">Produtos no mês: ${itemsText(statsMonth)}.</p><p class="mv-muted">Contagem baseada nas linhas de venda com vendedora identificada; quantidades ausentes não são estimadas.</p></section>
+    <section class="mv-card"><h3>🧾 Atendimentos e produtos</h3><div class="mv-rank-row"><span>Atendimentos hoje</span><strong>${statsToday.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos semana</span><strong>${statsWeek.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos mês</span><strong>${statsMonth.attendances}</strong></div><div class="mv-rank-row"><span>Produtos hoje</span><strong>${itemsText(statsToday)}</strong></div><div class="mv-rank-row"><span>Produtos semana</span><strong>${itemsText(statsWeek)}</strong></div><div class="mv-rank-row"><span>Produtos mês</span><strong>${itemsText(statsMonth)}</strong></div><p class="mv-muted">Contagem baseada nas linhas de venda com vendedora identificada; quantidades ausentes não são estimadas.</p></section>
     <section class="mv-card"><h3>🕒 Meu melhor horário · mês</h3><div class="mv-list">${periodRows}</div><p class="mv-note">${periods.best?'Seu melhor período é '+periods.labels[periods.best[0]]+', com '+brl(periods.best[1].value)+' em vendas.':'Sem horários/turnos suficientes identificados na planilha.'}</p><p class="mv-muted">Usa horário exato quando disponível; caso contrário, o turno informado.</p></section>
     <section class="mv-card"><h3>🏆 Ranking da semana</h3><div class="mv-list">${rankingHtml}</div><p class="mv-note">${pos===-1?'Você ainda não aparece no ranking desta semana.':pos===0?'🥇 Você está em 1º lugar!': 'Faltam '+brl(gap)+' para alcançar '+esc(nameMap[next[0]]||next[0])+'.'}</p></section>
     <section class="mv-card"><h3>💵 Vendas de cada vendedora hoje</h3><div class="mv-list">${dailyHtml}</div></section>
