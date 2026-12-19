@@ -9472,34 +9472,39 @@ function renderAcimaAbaixoMedia(){
  if(!el) return;
  if(daysData.length===0){ el.innerHTML = '<p style="color:#93a3ba;font-size:12.5px;">Sem dados carregados ainda.</p>'; return; }
 
- // Dias marcados como atípicos (ex: feriado com venda isolada) ficam de fora da média e não
- // entram em nenhuma das colunas — eles aparecem separados, sem contar como "dia fraco".
+ // Dias atípicos ficam fora da média e das três classificações, mas continuam visíveis.
  const diasAtipicos = getDiasAtipicos().map(d=>d.dia);
  const diasNormais = daysData.filter(d=>!diasAtipicos.includes(String(d.dia)));
  const diasAtipicosDoMes = daysData.filter(d=>diasAtipicos.includes(String(d.dia)));
-
  if(diasNormais.length===0){ el.innerHTML = '<p style="color:#93a3ba;font-size:12.5px;">Todos os dias desse mês estão marcados como atípicos — nada sobrou pra comparar.</p>'; return; }
 
  const totalSales = diasNormais.reduce((s,d)=>s+(Number(d.sales)||0),0);
  const media = totalSales/diasNormais.length;
  const metaDiariaFixa = getDailyGoal();
  const acima = diasNormais.filter(d=>(Number(d.sales)||0)>=media).sort((a,b)=>(Number(b.sales)||0)-(Number(a.sales)||0));
- // Abaixo da média divide em duas faixas: "perto da média" (até 30% abaixo) e "muito abaixo"
- // (mais de 30% abaixo) — separar isso ajuda a ver quais dias precisam de mais atenção de verdade.
  const limitePertoDaMedia = media*0.7;
  const pertoDaMedia = diasNormais.filter(d=>{ const v=Number(d.sales)||0; return v<media && v>=limitePertoDaMedia; }).sort((a,b)=>(Number(b.sales)||0)-(Number(a.sales)||0));
  const muitoAbaixo = diasNormais.filter(d=>(Number(d.sales)||0)<limitePertoDaMedia).sort((a,b)=>(Number(a.sales)||0)-(Number(b.sales)||0));
 
- // Importante: se um dia bateu a META fixa (o valor que você configurou) mas ainda assim aparece
- // "abaixo da média", isso NÃO é erro — são duas contas diferentes. A média é calculada com os
- // dias DESSE mês (muda toda vez que entra um dia novo); a meta é o número fixo que você define.
- // Um mês com muitos dias ótimos pode ter uma média mais alta que a sua meta.
+ // Posição global: maior faturamento do mês recebe 1º, independentemente da coluna.
+ const diasOrdenadosRanking = [...daysData].sort((a,b)=>(Number(b.sales)||0)-(Number(a.sales)||0));
+ const posicoesPorDia = new Map();
+ diasOrdenadosRanking.forEach((d,i)=>posicoesPorDia.set(String(d.dia),i+1));
+ const diasSemana = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+ function rotuloData(d){
+  const partes = String(d.dia||'').split('.').map(Number);
+  if(partes.length<2 || !partes[0] || !partes[1]) return String(d.dia||'');
+  const data = new Date(anoReferenciaPlanilha(),partes[1]-1,partes[0]);
+  const diaSemana = diasSemana[data.getDay()];
+  return String(d.dia)+' ('+diaSemana+')';
+ }
  function linha(d){
   const valor = Number(d.sales)||0;
   const bateuMeta = metaDiariaFixa>0 && valor>=metaDiariaFixa;
-  return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c42;">
-    <span style="color:#dce5f2;">${d.dia}${bateuMeta?' <span style="color:#27d7a0;font-size:10px;" title="Bateu a meta diária fixa">🎯</span>':''}</span>
-    <span style="color:#93a3ba;">${money(valor)}</span>
+  const posicao = posicoesPorDia.get(String(d.dia)) || '—';
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c42;">
+    <span style="color:#dce5f2;min-width:0;"><strong style="display:inline-block;min-width:25px;color:#93a3ba;font-variant-numeric:tabular-nums;">${posicao}º</strong> ${rotuloData(d)}${bateuMeta?' <span style="color:#27d7a0;font-size:10px;" title="Bateu a meta diária fixa">🎯</span>':''}</span>
+    <span style="color:#93a3ba;white-space:nowrap;">${money(valor)}</span>
    </div>`;
  }
 
