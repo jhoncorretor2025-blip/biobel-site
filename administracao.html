@@ -555,7 +555,7 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
    <button type="button" class="funcionarios-subtab" data-func-aba="desligamentos" onclick="mostrarSubAbaFuncionarios('desligamentos')">🚪 Desligamentos</button>
    <button type="button" class="funcionarios-subtab" data-func-aba="ex" onclick="mostrarSubAbaFuncionarios('ex')">🗄️ Ex-funcionários</button>
   </div>
-  <section id="painelFuncionariosAtivos" class="funcionarios-subpanel" aria-label="Funcionários ativos">
+  <section class="adv-card no-print" id="biobelEquipeFotosCard" style="margin:12px 0;border-color:rgba(39,215,160,.3);"><div class="adv-card-title"><h3>📸 Fotos da equipe nos rankings</h3><span>publica a imagem na pasta equipe/fotos do GitHub</span></div><p style="font-size:11px;color:#93a3ba;margin-bottom:10px;">JPG, PNG ou WebP de até 2 MB. Para publicar, use um token Fine-grained do GitHub limitado ao repositório biobel-site, com permissão Contents: Read and write. O token é usado somente durante o envio e não fica salvo no navegador.</p><label for="biobelFotoNome" style="display:block;font-size:11px;font-weight:800;margin:8px 0 4px;">Nome da vendedora (igual à planilha)</label><input id="biobelFotoNome" type="text" placeholder="Ex.: Gabriela" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;"><label for="biobelFotoArquivo" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Foto</label><input id="biobelFotoArquivo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:11px;"><label for="biobelFotoToken" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Token GitHub (não será armazenado)</label><input id="biobelFotoToken" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;"><button id="biobelFotoEnviar" type="button" onclick="enviarFotoVendedoraBiobel()" style="margin-top:10px;background:#0ea97a;color:#04241a;border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;cursor:pointer;">⬆️ Enviar foto para o GitHub</button><div id="biobelFotoStatus" role="status" aria-live="polite" style="font-size:11px;color:#93a3ba;margin-top:8px;"></div></section><section id="painelFuncionariosAtivos" class="funcionarios-subpanel" aria-label="Funcionários ativos">
    <div class="funcionarios-ativos-resumo">
     <div>
      <div class="funcionarios-mini-label">EQUIPE ATUAL</div>
@@ -974,11 +974,11 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
   </div>
  </div>
 </section>
-<script src="biobel-vendor-loader.js?v=12.19"></script><script src="biobel-shell-v1168.js?v=12.19"></script>
-<script src="biobel-recognition.js?v=12.19"></script>
-<script src="biobel-planilha-leitura.js?v=12.19"></script>
-<script src="biobel-planilha-processamento.js?v=12.19"></script>
-<script src="biobel-planilha-comparacao.js?v=12.19"></script><script src="biobel-app.min.js?v=12.19"></script><script>
+<script src="biobel-vendor-loader.js?v=12.23"></script><script src="biobel-shell-v1168.js?v=12.23"></script>
+<script src="biobel-recognition.js?v=12.23"></script>
+<script src="biobel-planilha-leitura.js?v=12.23"></script>
+<script src="biobel-planilha-processamento.js?v=12.23"></script>
+<script src="biobel-planilha-comparacao.js?v=12.23"></script><script src="biobel-app.min.js?v=12.23"></script><script>
 (function(){
  function cardsFuncionarios(){
   const wrap=document.getElementById('conteudoGrupo-funcionarios');
@@ -1246,4 +1246,4 @@ function solicitarRecuperacaoSenhaAdm(){
   link.focus();
 }
 </script>
-</body></html>
+<script src="biobel-equipe-fotos-admin.js?v=12.23"></script></body></html>
