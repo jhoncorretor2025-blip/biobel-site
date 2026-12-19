@@ -1,3 +1,9 @@
+## v12.20 — 19/12/2026
+- 📊 **Minhas vendas:** botão na tela inicial abre um painel individual com vendas pessoais de hoje/semana/mês, ranking semanal, vendas por vendedora no dia, comparativos hoje × ontem e semana × semana anterior, meta individual com barra e valor diário necessário, distância para a próxima posição e projeção de fechamento.
+- 💰 A estimativa de comissão/premiação reaproveita os níveis por pessoa já configurados na Administração; o painel informa que a regra atual é por nível da loja, não percentual individual.
+- 🔒 Mantidos login geral, origem de dados na planilha e telas existentes. A vendedora escolhe seu nome, salvo localmente neste navegador; isso não cria autenticação individual.
+- 🧩 Novo módulo isolado `minhas-vendas.js`; atualização do cache PWA e da versão exibida.
+
 ## v12.19 — 18/12/2026
 - 🧾 **Proveniência:** painel de integridade informa ID da planilha, abas/dias identificáveis, horário da última leitura e versão do sistema; sinaliza explicitamente quando o total oficial não pode ser reconciliado a partir do snapshot disponível.
 - 🗑️ **Lixeira e auditoria:** registro local de alterações/exclusões com horário, ator de sessão quando disponível, valor anterior e desfazer por até 30 dias; exclusão é cancelada se não for possível registrar a cópia na lixeira.
