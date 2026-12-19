@@ -1,4 +1,4 @@
-/* Biobel v12.20 — visão individual de vendas. Usa somente daysData e regras já existentes. */
+/* Biobel v12.21 — visão individual de vendas e indicadores de ticket, atendimentos e horários. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';
@@ -29,6 +29,25 @@
   return out;
  }
  function sumFor(days,name){return days.reduce((s,d)=>s+(salesOf(d)[name]||0),0);}
+ function recordsFor(days,name){return days.flatMap(d=>(Array.isArray(d?.registrosVendas)?d.registrosVendas:[]).filter(v=>norm(v?.vendedora)===name&&Number(v?.valor)>0));}
+ function ticketStats(days,name){
+  const rows=recordsFor(days,name),total=rows.reduce((s,v)=>s+(Number(v.valor)||0),0);
+  const known=rows.filter(v=>Number(v.qtdItens)>0),items=known.reduce((s,v)=>s+Number(v.qtdItens),0);
+  return {attendances:rows.length,ticket:rows.length?total/rows.length:null,items,itemsKnown:known.length,itemsPerSale:known.length?items/known.length:null};
+ }
+ function hourBand(v){
+  const h=Number(v?.horario);
+  if(Number.isFinite(h)&&h>=0&&h<1){const hour=Math.floor(h*24);if(hour<12)return 'manha';if(hour<14)return 'meio-dia';if(hour<18)return 'tarde';return 'noite';}
+  const t=norm(v?.turno);
+  if(t==='manha'||t==='manhã')return 'manha';if(t==='meio-dia'||t==='meio dia')return 'meio-dia';if(t==='tarde')return 'tarde';return null;
+ }
+ function hourStats(days,name){
+  const labels={manha:'Manhã','meio-dia':'Meio-dia',tarde:'Tarde',noite:'Noite'};
+  const out=Object.fromEntries(Object.keys(labels).map(k=>[k,{value:0,count:0}]));
+  recordsFor(days,name).forEach(v=>{const k=hourBand(v);if(k){out[k].value+=Number(v.valor)||0;out[k].count++;}});
+  const best=Object.entries(out).filter(([,v])=>v.count>0).sort((a,b)=>b[1].value-a[1].value)[0];
+  return {out,labels,best};
+ }
  function workingDaysBetween(start,end){
   let n=0;for(let d=new Date(start);d<=end;d=addDays(d,1))if(d.getDay()!==0)n++;return n;
  }
@@ -56,6 +75,12 @@
   const thisMonth=dates.filter(x=>x.date.getFullYear()===today.getFullYear()&&x.date.getMonth()===today.getMonth());
   const todayMine=sumFor(dayRows.map(x=>x.d),name),yesterdayMine=sumFor(dates.filter(x=>same(x.date,yesterday)).map(x=>x.d),name);
   const weekMine=sumFor(thisWeek.map(x=>x.d),name),lastWeekMine=sumFor(lastWeek.map(x=>x.d),name),monthMine=sumFor(thisMonth.map(x=>x.d),name);
+  const statsToday=ticketStats(dayRows.map(x=>x.d),name),statsWeek=ticketStats(thisWeek.map(x=>x.d),name),statsMonth=ticketStats(thisMonth.map(x=>x.d),name);
+  const periods=hourStats(thisMonth.map(x=>x.d),name);
+  const ticketText=v=>v.ticket===null?'—':brl(v.ticket);
+  const itemsText=v=>v.itemsKnown?String(v.items)+' itens · '+v.itemsPerSale.toFixed(1).replace('.',',')+' por venda':'Sem quantidade informada na planilha';
+  const periodRows=Object.entries(periods.out).map(([k,v])=>'<div class="mv-rank-row"><span>'+periods.labels[k]+' <small class="mv-muted">('+v.count+' atend.)</small></span><strong>'+brl(v.value)+'</strong></div>').join('');
+
   const rankingMap={};thisWeek.forEach(x=>Object.entries(salesOf(x.d)).forEach(([n,v])=>rankingMap[n]=(rankingMap[n]||0)+v));
   const ranking=Object.entries(rankingMap).sort((a,b)=>b[1]-a[1]);
   const pos=ranking.findIndex(x=>x[0]===name),next=pos>0?ranking[pos-1]:null;
@@ -95,6 +120,9 @@
     <article class="mv-kpi"><small>🗓️ Este mês</small><strong>${brl(monthMine)}</strong><span>Acumulado pessoal no mês</span></article>
    </div>
    <div class="mv-grid">
+    <section class="mv-card"><h3>🎟️ Meu ticket médio</h3><div class="mv-rank-row"><span>Hoje</span><strong>${ticketText(statsToday)}</strong></div><div class="mv-rank-row"><span>Semana</span><strong>${ticketText(statsWeek)}</strong></div><div class="mv-rank-row"><span>Mês</span><strong>${ticketText(statsMonth)}</strong></div><p class="mv-note">Faturamento pessoal ÷ atendimentos/vendas registrados no período.</p></section>
+    <section class="mv-card"><h3>🧾 Atendimentos e produtos</h3><div class="mv-rank-row"><span>Atendimentos hoje</span><strong>${statsToday.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos semana</span><strong>${statsWeek.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos mês</span><strong>${statsMonth.attendances}</strong></div><p class="mv-note">Produtos no mês: ${itemsText(statsMonth)}.</p><p class="mv-muted">Contagem baseada nas linhas de venda com vendedora identificada; quantidades ausentes não são estimadas.</p></section>
+    <section class="mv-card"><h3>🕒 Meu melhor horário · mês</h3><div class="mv-list">${periodRows}</div><p class="mv-note">${periods.best?'Seu melhor período é '+periods.labels[periods.best[0]]+', com '+brl(periods.best[1].value)+' em vendas.':'Sem horários/turnos suficientes identificados na planilha.'}</p><p class="mv-muted">Usa horário exato quando disponível; caso contrário, o turno informado.</p></section>
     <section class="mv-card"><h3>🏆 Ranking da semana</h3><div class="mv-list">${rankingHtml}</div><p class="mv-note">${pos===-1?'Você ainda não aparece no ranking desta semana.':pos===0?'🥇 Você está em 1º lugar!': 'Faltam '+brl(gap)+' para alcançar '+esc(nameMap[next[0]]||next[0])+'.'}</p></section>
     <section class="mv-card"><h3>💵 Vendas de cada vendedora hoje</h3><div class="mv-list">${dailyHtml}</div></section>
     <section class="mv-card"><h3>🎯 Minha meta individual</h3>${meta>0?'<div class="mv-meta-line"><strong>'+brl(monthMine)+'</strong><span>de '+brl(meta)+'</span></div><div class="mv-bar"><i style="width:'+Math.min(100,monthMine/meta*100).toFixed(1)+'%"></i></div><p class="mv-note">'+(faltam>0?'Faltam '+brl(faltam)+' · média necessária de '+brl(porDia)+' por dia de funcionamento.':'✅ Meta individual atingida!')+'</p>':'<p class="mv-muted">Nenhuma meta individual cadastrada para este nome. A gerência pode cadastrar em Configuração.</p>'}</section>
