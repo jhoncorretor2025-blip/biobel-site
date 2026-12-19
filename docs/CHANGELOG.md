@@ -1,3 +1,8 @@
+## v12.24 — Foto da vendedora selecionada em Minhas vendas
+- O cabeçalho do modal agora exibe uma foto circular ampliada da vendedora escolhida no seletor “Quem está acompanhando?”.
+- A imagem é consultada pelo índice `equipe/fotos.json`; quando não existe foto, aparece avatar circular com inicial e cor determinística.
+- A foto acompanha imediatamente a troca de nome e é atualizada quando o índice de fotos termina de carregar; cálculos, planilha, login e persistência da seleção permanecem inalterados.
+
 ## v12.23 — Visuais de vendedoras e fotos da equipe
 - Ranking com fotos ou iniciais coloridas, medalhas 🥇🥈🥉 e barras individuais coloridas.
 - Gráficos de comparação, participação no faturamento e evolução diária por vendedora na aba Vendedoras.
