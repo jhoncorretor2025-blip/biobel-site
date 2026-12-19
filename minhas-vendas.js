@@ -1,4 +1,4 @@
-/* Biobel v12.21 — visão individual de vendas e indicadores de ticket, atendimentos e horários. */
+/* Biobel v12.23 — visão individual de vendas e indicadores de ticket, atendimentos e horários. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';
@@ -107,7 +107,7 @@
     commissionSub=hit?'Estimativa individual pelo nível de premiação vigente da Administração.':'Potencial por pessoa ao atingir '+brl(target.meta)+' de faturamento da loja: '+brl(value)+'.';
    }
   }
-  const rankingHtml=ranking.length?ranking.map(([n,v],i)=>'<div class="mv-rank-row '+(n===name?'mv-rank-me':'')+'"><span>'+(i+1)+'º · '+esc(nameMap[n]||n)+'</span><strong>'+brl(v)+'</strong></div>').join(''):'<p class="mv-muted">Sem vendas registradas nesta semana.</p>';
+  const rankingHtml=ranking.length?ranking.map(([n,v],i)=>'<div class="mv-rank-row '+(n===name?'mv-rank-me':'')+'"><span style="display:flex;align-items:center;gap:7px;">'+(window.BiobelEquipeFotos?.avatar(n,30)||'')+(i<3?['🥇','🥈','🥉'][i]+' ':'')+esc(nameMap[n]||n)+'</span><strong>'+brl(v)+'</strong></div>').join(''):'<p class="mv-muted">Sem vendas registradas nesta semana.</p>';
   const dailyRows=dates.filter(x=>same(x.date,today0)).flatMap(x=>Object.entries(salesOf(x.d)).map(([n,v])=>({n,v}))).sort((a,b)=>b.v-a.v);
   const dailyHtml=dailyRows.length?dailyRows.map(x=>'<div class="mv-rank-row"><span>'+esc(nameMap[x.n]||x.n)+'</span><strong>'+brl(x.v)+'</strong></div>').join(''):'<p class="mv-muted">Nenhuma venda lançada hoje.</p>';
   const variation=(a,b)=>b>0?((a-b)/b*100):null;
@@ -123,13 +123,26 @@
     <section class="mv-card"><h3>🎟️ Meu ticket médio</h3><div class="mv-rank-row"><span>Hoje</span><strong>${ticketText(statsToday)}</strong></div><div class="mv-rank-row"><span>Semana</span><strong>${ticketText(statsWeek)}</strong></div><div class="mv-rank-row"><span>Mês</span><strong>${ticketText(statsMonth)}</strong></div><p class="mv-note">Faturamento pessoal ÷ atendimentos/vendas registrados no período.</p></section>
     <section class="mv-card"><h3>🧾 Atendimentos e produtos</h3><div class="mv-rank-row"><span>Atendimentos hoje</span><strong>${statsToday.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos semana</span><strong>${statsWeek.attendances}</strong></div><div class="mv-rank-row"><span>Atendimentos mês</span><strong>${statsMonth.attendances}</strong></div><div class="mv-rank-row"><span>Produtos hoje</span><strong>${itemsText(statsToday)}</strong></div><div class="mv-rank-row"><span>Produtos semana</span><strong>${itemsText(statsWeek)}</strong></div><div class="mv-rank-row"><span>Produtos mês</span><strong>${itemsText(statsMonth)}</strong></div><p class="mv-muted">Contagem baseada nas linhas de venda com vendedora identificada; quantidades ausentes não são estimadas.</p></section>
     <section class="mv-card"><h3>🕒 Meu melhor horário · mês</h3><div class="mv-list">${periodRows}</div><p class="mv-note">${periods.best?'Seu melhor período é '+periods.labels[periods.best[0]]+', com '+brl(periods.best[1].value)+' em vendas.':'Sem horários/turnos suficientes identificados na planilha.'}</p><p class="mv-muted">Usa horário exato quando disponível; caso contrário, o turno informado.</p></section>
-    <section class="mv-card"><h3>🏆 Ranking da semana</h3><div class="mv-list">${rankingHtml}</div><p class="mv-note">${pos===-1?'Você ainda não aparece no ranking desta semana.':pos===0?'🥇 Você está em 1º lugar!': 'Faltam '+brl(gap)+' para alcançar '+esc(nameMap[next[0]]||next[0])+'.'}</p></section>
+    <section class="mv-card mv-chart-card"><h3>📊 Comparativo de vendas da equipe · semana</h3><div class="mv-chart-box"><canvas id="mvGraficoBarras"></canvas></div></section><section class="mv-card mv-chart-card"><h3>🥧 Participação nas vendas · mês</h3><div class="mv-chart-box"><canvas id="mvGraficoPizza"></canvas></div></section><section class="mv-card mv-chart-card mv-chart-wide"><h3>📈 Evolução diária da equipe · mês</h3><div class="mv-chart-box mv-chart-line"><canvas id="mvGraficoLinha"></canvas></div></section><section class="mv-card"><h3>🏆 Ranking da semana</h3><div class="mv-list">${rankingHtml}</div><p class="mv-note">${pos===-1?'Você ainda não aparece no ranking desta semana.':pos===0?'🥇 Você está em 1º lugar!': 'Faltam '+brl(gap)+' para alcançar '+esc(nameMap[next[0]]||next[0])+'.'}</p></section>
     <section class="mv-card"><h3>💵 Vendas de cada vendedora hoje</h3><div class="mv-list">${dailyHtml}</div></section>
     <section class="mv-card"><h3>🎯 Minha meta individual</h3>${meta>0?'<div class="mv-meta-line"><strong>'+brl(monthMine)+'</strong><span>de '+brl(meta)+'</span></div><div class="mv-bar"><i style="width:'+Math.min(100,monthMine/meta*100).toFixed(1)+'%"></i></div><p class="mv-note">'+(faltam>0?'Faltam '+brl(faltam)+' · média necessária de '+brl(porDia)+' por dia de funcionamento.':'✅ Meta individual atingida!')+'</p>':'<p class="mv-muted">Nenhuma meta individual cadastrada para este nome. A gerência pode cadastrar em Configuração.</p>'}</section>
     <section class="mv-card"><h3>💰 Comissão estimada</h3><div class="mv-commission">${commission}</div><p class="mv-note">${commissionSub}</p><p class="mv-muted">A estimativa segue a regra de premiação por nível já configurada na Administração; não é percentual sobre vendas pessoais.</p></section>
     <section class="mv-card"><h3>📈 Projeção de fechamento</h3><div class="mv-commission">${brl(projecao)}</div><p class="mv-note">Projeção pessoal do mês pelo ritmo médio dos dias de funcionamento já decorridos.</p></section>
     <section class="mv-card"><h3>📊 Comparativos pessoais</h3><div class="mv-rank-row"><span>Hoje × ontem</span><strong>${fmtVar(todayVar)}</strong></div><div class="mv-rank-row"><span>Semana × anterior</span><strong>${fmtVar(weekVar)}</strong></div><div class="mv-rank-row"><span>Posição na semana</span><strong>${pos<0?'—':(pos+1)+'º de '+ranking.length}</strong></div></section>
    </div>`;
+
+  desenharGraficosMinhasVendas(rankingMap,thisMonth);
+ }
+ function desenharGraficosMinhasVendas(rankingMap,thisMonth){
+  if(!window.Chart)return;
+  const pal=['#27d7a0','#4f9cff','#fbbf24','#fb7185','#a78bfa','#2dd4bf'];
+  const draw=(id,type,data,options)=>{const c=$(id);if(!c)return;window.__mvCharts=window.__mvCharts||{};window.__mvCharts[id]?.destroy();window.__mvCharts[id]=new Chart(c,{type,data,options:Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1',boxWidth:9,font:{size:10}}}}},options||{})})};
+  const rows=Object.entries(rankingMap).sort((a,b)=>b[1]-a[1]);
+  draw('mvGraficoBarras','bar',{labels:rows.map(x=>x[0]),datasets:[{data:rows.map(x=>x[1]),backgroundColor:rows.map((_,i)=>pal[i%pal.length]),borderRadius:6}]},{indexAxis:'y',plugins:{legend:{display:false}}});
+  const share={};thisMonth.forEach(x=>Object.entries(salesOf(x.d)).forEach(([n,v])=>share[n]=(share[n]||0)+v));const sr=Object.entries(share).sort((a,b)=>b[1]-a[1]);
+  draw('mvGraficoPizza','doughnut',{labels:sr.map(x=>x[0]),datasets:[{data:sr.map(x=>x[1]),backgroundColor:sr.map((_,i)=>pal[i%pal.length]),borderWidth:2,borderColor:'#101f34'}]},{cutout:'58%'});
+  const days=thisMonth.map(x=>x.d).sort((a,b)=>{const [da,ma]=String(a.dia).split('.').map(Number),[db,mb]=String(b.dia).split('.').map(Number);return ma*100+da-(mb*100+db)}),names=[...new Set(days.flatMap(d=>Object.keys(salesOf(d))))];
+  draw('mvGraficoLinha','line',{labels:days.map(d=>d.dia),datasets:names.map((n,i)=>({label:n,data:days.map(d=>salesOf(d)[n]||0),borderColor:pal[i%pal.length],backgroundColor:pal[i%pal.length],tension:.25,pointRadius:2,fill:false}))},{interaction:{mode:'index',intersect:false}});
  }
  function open(){const panel=$('minhasVendasModal');if(!panel)return;panel.style.display='flex';document.body.style.overflow='hidden';render();}
  function close(){const panel=$('minhasVendasModal');if(panel)panel.style.display='none';document.body.style.overflow='';}
