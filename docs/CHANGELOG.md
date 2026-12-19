@@ -1,3 +1,9 @@
+## v12.21 — 19/12/2026
+- 🎟️ **Ticket médio pessoal:** hoje, semana e mês, pelo faturamento individual dividido pelos atendimentos/vendas identificados.
+- 🧾 **Atendimentos e produtos:** quantidade de vendas/atendimentos por período e itens vendidos no mês, incluindo média de itens por venda quando a quantidade está preenchida na planilha.
+- 🕒 **Melhor horário:** vendas e atendimentos por manhã, meio-dia, tarde e noite; usa horário exato quando existente e o turno informado como alternativa. Dados ausentes são sinalizados, não estimados.
+- 🔄 Mantida a leitura da planilha e os módulos existentes; versão e cache PWA atualizados.
+
 ## v12.20 — 19/12/2026
 - 📊 **Minhas vendas:** botão na tela inicial abre um painel individual com vendas pessoais de hoje/semana/mês, ranking semanal, vendas por vendedora no dia, comparativos hoje × ontem e semana × semana anterior, meta individual com barra e valor diário necessário, distância para a próxima posição e projeção de fechamento.
 - 💰 A estimativa de comissão/premiação reaproveita os níveis por pessoa já configurados na Administração; o painel informa que a regra atual é por nível da loja, não percentual individual.
