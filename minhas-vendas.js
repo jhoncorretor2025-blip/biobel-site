@@ -1,4 +1,4 @@
-/* Biobel v12.23 — visão individual de vendas e indicadores de ticket, atendimentos e horários. */
+/* Biobel v12.24 — foto da vendedora selecionada no cabeçalho de Minhas Vendas. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';
@@ -63,6 +63,8 @@
   if(names.includes(selected))select.value=selected;
   else if(selected){localStorage.removeItem(KEY);}
   const name=select.value;
+  const fotoSelecionada=$('minhasVendasFotoSelecionada');
+  if(fotoSelecionada)fotoSelecionada.innerHTML=name?(window.BiobelEquipeFotos?.avatar(name,78)||''):'<span aria-hidden="true" style="width:78px;height:78px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#26364b;color:#94a3b8;font-size:27px;border:2px solid #40536b">?</span>';
   const root=$('minhasVendasConteudo');
   if(!root)return;
   if(!days.length){root.innerHTML='<div class="mv-empty">⏳ Aguardando a leitura da planilha. Os indicadores aparecerão assim que os dados reais forem carregados.</div>';return;}
@@ -155,6 +157,7 @@
   $('minhasVendasVendedora')?.addEventListener('change',e=>{localStorage.setItem(KEY,e.target.value);render();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
   window.addEventListener('biobel:data-updated',()=>{if($('minhasVendasModal')?.style.display==='flex')setTimeout(render,250);});
+  window.addEventListener('biobel:fotos-equipe-ready',()=>{if($('minhasVendasModal')?.style.display==='flex')render();});
   window.addEventListener('storage',e=>{if(e.key===KEY||e.key==='biobel_metas_vendedoras'||e.key==='biobel_adm_niveis_comissao')render();});
  });
 })();
