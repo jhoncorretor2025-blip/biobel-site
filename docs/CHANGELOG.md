@@ -1,3 +1,10 @@
+## v12.23 — Visuais de vendedoras e fotos da equipe
+- Ranking com fotos ou iniciais coloridas, medalhas 🥇🥈🥉 e barras individuais coloridas.
+- Gráficos de comparação, participação no faturamento e evolução diária por vendedora na aba Vendedoras.
+- Painel Minhas Vendas passa a mostrar avatares e gráficos de vendas da equipe.
+- Gerência pode publicar fotos em `equipe/fotos/`; o índice `equipe/fotos.json` alimenta os rankings.
+- Upload usa token Fine-grained temporário (não armazenado no navegador); métricas e dados da planilha não foram alterados.
+
 ## v12.22 — Ranking e dia da semana em Acima ou Abaixo da Média
 - Cada dia agora exibe sua posição global de faturamento do mês (1º, 2º, 3º...), à esquerda da data, nas colunas Acima, Perto da média e Muito abaixo, além dos dias atípicos.
 - A data passa a mostrar também o dia da semana por extenso, por exemplo: 16.12 (quarta).
