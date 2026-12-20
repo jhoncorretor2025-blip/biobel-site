@@ -1,3 +1,11 @@
+## v12.25 — 20/12/2026
+- 📸 **Fotos da equipe:** carregamento do índice sem cache antigo, busca de nomes sem diferença entre maiúsculas/minúsculas e acentos, cache-busting para fotos atualizadas e fallback com orientação para cadastrar a imagem.
+- 🏆 **Ranking de vendedoras:** renderização acionada após a leitura real da planilha e após a disponibilidade do Chart.js; ranking com foto/avatar, medalhas e barras, com estados explicativos quando não houver dados.
+- 📊 **Gráficos:** corrigida a inicialização tardia dos gráficos de vendas, participação e evolução; altura dos canvas definida e falhas exibidas como mensagem, sem painel vazio.
+- 🧑‍💼 **Administração:** prévia da foto, validação de formato/tamanho, instruções do token temporário e retorno de sucesso/erro. O token é apagado após o envio.
+- 🔒 **Segurança e integridade:** nenhuma fórmula, valor de venda, chave de armazenamento ou rotina de sincronização foi alterada. Fotos reais continuam dependendo de upload autorizado da equipe.
+- ♻️ **Versão/cache:** shell, páginas do painel e Service Worker alinhados à v12.25.
+
 ## v12.24 — Foto da vendedora selecionada em Minhas vendas
 - O cabeçalho do modal agora exibe uma foto circular ampliada da vendedora escolhida no seletor “Quem está acompanhando?”.
 - A imagem é consultada pelo índice `equipe/fotos.json`; quando não existe foto, aparece avatar circular com inicial e cor determinística.
