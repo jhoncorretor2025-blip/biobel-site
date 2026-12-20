@@ -11,6 +11,9 @@ const loader=read('biobel-vendor-loader.js');
 const planilha=read('biobel-planilha-leitura.js');
 const governanca=read('biobel-governanca.js');
 const serviceWorker=read('service-worker.js');
+const shell=read('biobel-shell-v1168.js');
+const version=(shell.match(/BIOBEL_VERSION\\s*=\\s*\"([^\"]+)\"/)||[])[1]?.replace(/^v/,'');
+assert.ok(version,'BIOBEL_VERSION precisa existir no shell ativo.');
 const comparacao=read('biobel-planilha-comparacao.js');
 const login=read('login.html');
 assert.match(login,/role="alert"/,'Login precisa anunciar erros com role=alert.');
@@ -42,8 +45,8 @@ assert.match(source,/if\(typeof Chart==='undefined'\)[\s\S]{0,180}window\.biobel
 const pages=['dashboard.html','operacao.html','equipe.html','vendas.html','analises.html','alertas.html','config.html','administracao.html','administracao/fornecedor.html','backup.html'];
 for(const page of pages){
  const html=read(page);
- assert.ok(html.includes('biobel-vendor-loader.js?v=12.19'),page+' precisa carregar o vendor loader.');
- assert.ok(html.includes('biobel-app.min.js?v=12.19'),page+' precisa carregar o núcleo minificado.');
+ assert.ok(html.includes('biobel-vendor-loader.js?v='+version),page+' precisa carregar o vendor loader.');
+ assert.ok(html.includes('biobel-app.min.js?v='+version),page+' precisa carregar o núcleo minificado.');
  assert.ok(!/xlsx\.full\.min\.js|chart\.umd\.min\.js/.test(html),page+' não pode carregar XLSX/Chart.js diretamente.');
  const srcs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
  const base=page.startsWith('administracao/')?'../':'';
