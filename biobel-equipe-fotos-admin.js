@@ -28,7 +28,7 @@
  async function send(){
   const name=$('biobelFotoNome')?.value.trim(),file=$('biobelFotoArquivo')?.files?.[0],token=$('biobelFotoToken')?.value.trim(),btn=$('biobelFotoEnviar');
   if(!name||!file||!token){status('Preencha o nome exatamente como aparece na planilha, escolha a foto e informe o token.');return}
-  if(!/^image\\/(jpeg|png|webp)$/.test(file.type)||file.size>2*1024*1024){status('Arquivo inválido. Use JPG, PNG ou WebP com no máximo 2 MB.');return}
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>2*1024*1024){status('Arquivo inválido. Use JPG, PNG ou WebP com no máximo 2 MB.');return}
   btn.disabled=true;status('Enviando foto para o repositório…');
   try{
    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path='equipe/fotos/'+slug(name)+'.'+ext;
