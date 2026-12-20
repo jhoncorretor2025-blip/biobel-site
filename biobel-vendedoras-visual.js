@@ -40,7 +40,17 @@
   draw('graficoVendedorasPizza','doughnut',{labels,datasets:[{data:values,backgroundColor:palette,borderWidth:2,borderColor:'#101f34'}]},{cutout:'58%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>{const t=values.reduce((a,b)=>a+b,0);return c.label+': '+fmt(c.raw)+' ('+(t?c.raw/t*100:0).toFixed(1)+'%)'}}}}});
   const seriesNames=[...new Set(days.flatMap(d=>Object.keys(d.vendedoras||{}).map(norm)))],sorted=[...days].sort((a,b)=>String(a.dia||'').localeCompare(String(b.dia||''),'pt-BR',{numeric:true}));
   draw('graficoVendedorasEvolucao','line',{labels:sorted.map(d=>d.dia||'—'),datasets:seriesNames.map((k,i)=>({label:names[k]||k,data:sorted.map(d=>{const entry=Object.entries(d.vendedoras||{}).find(([n])=>norm(n)===k);return entry?Number(entry[1])||0:0}),borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length],tension:.25,pointRadius:2,fill:false}))},{interaction:{mode:'index',intersect:false},scales:{x:{ticks:{color:'#93a3ba',maxRotation:0,autoSkip:true},grid:{display:false}},y:{beginAtZero:true,ticks:{color:'#93a3ba',callback:v=>fmt(v)},grid:{color:'rgba(148,163,184,.12)'}}}});
-  if(typeof window.renderSellerCruzamento==='function')window.renderSellerCruzamento();
+  if(typeof window.renderSellerCruzamento==='function'){
+   window.renderSellerCruzamento();
+   const detail=$('infoSellerCruzamento');
+   if(detail)Array.from(detail.children).forEach(card=>{
+    const heading=card.firstElementChild;if(!heading||heading.dataset.biobelFotoDecorada)return;
+    const nome=heading.textContent.trim();if(!nome)return;
+    heading.dataset.biobelFotoDecorada='1';
+    heading.style.cssText+=';display:flex;align-items:center;gap:9px;';
+    heading.insertAdjacentHTML('afterbegin',window.BiobelEquipeFotos?.avatar(nome,36)||'');
+   });
+  }
   if(typeof window.popularSelectsCompararVendedoras==='function')window.popularSelectsCompararVendedoras(labels);
   lastSignature=JSON.stringify(ranked);
  }
