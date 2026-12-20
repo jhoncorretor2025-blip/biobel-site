@@ -1,3 +1,11 @@
+## v12.28 — 20/12/2026
+- 🔄 **Atualização sem piscar:** KPIs preservam os últimos valores válidos durante leituras periódicas; os novos dados só substituem os anteriores quando a leitura termina.
+- ⏳ **Carregamento:** indicador e esqueleto aparecem apenas na primeira leitura sem dados; atualizações silenciosas não exibem o banner de leitura.
+- 📶 **Status de conexão:** leituras periódicas mantêm o último estado confirmado; sucesso, erro e timeout encerram o estado de carregamento com informação clara e opção de tentar novamente.
+- 📊 **Independência dos gráficos:** a leitura da planilha inicia sem aguardar a biblioteca de gráficos.
+- ♻️ **Service Worker:** cache v12.28, atualização imediata do worker pendente, limpeza do cache anterior e recarga única quando o novo worker assume o controle.
+- 🔒 **Preservação:** sem mudanças em login, fórmulas, dados da planilha, ordem dos KPIs, destaques ou gráficos de vendedoras.
+
 ## v12.27 — 20/12/2026
 - 🏅 **Destaques das vendedoras (Dashboard):** novo módulo `biobel-melhores-vendedoras.js` e contêiner `#biobelMelhoresVendedoras` logo abaixo do bloco de KPIs, com 5 cards compactos: melhor vendedora do dia, da semana (segunda até hoje), do mês, da manhã (até 12h) e da tarde (12h em diante), estas duas calculadas sobre as vendas de hoje.
 - 📊 **Dados:** lê o `daysData` real do app (mesmas fontes do ranking: `vendedoras`/`vendedorasDetalhe`, com `registrosVendas` como alternativa; manhã/tarde usam o horário exato ou o turno). Sem venda no período: mensagem explicada; sem horário na planilha: aviso próprio; planilha que não chega em 12 s: erro explicado.

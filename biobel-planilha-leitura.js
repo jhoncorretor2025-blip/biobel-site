@@ -293,8 +293,9 @@ function restaurarUltimaLeituraPlanilha(spreadsheetId){
    window.dispatchEvent(new CustomEvent('biobel:data-updated'));
    const badge=document.getElementById('connBadge');
    if(badge && !(badge.className||'').includes('conn-ok')){
-    badge.className='conn-badge conn-connecting';
-    badge.textContent='🟡 Dados salvos '+(mesmoDia?'às ':'de ')+dt+' · atualizando...';
+    badge.className='conn-badge';
+    badge.textContent='📦 Dados salvos '+(mesmoDia?'às ':'de ')+dt+' · verificando atualização online';
+    badge.title='Leitura local restaurada. A atualização online será confirmada pelo próximo resultado da planilha.';
    }
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',desenhar,{once:true}); else desenhar();
