@@ -890,9 +890,11 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
      cab.textContent='🏅 Top '+top.length+' venda'+(top.length===1?'':'s')+' '+quandoTop;
      topEl.appendChild(cab);
      top.forEach((v,i)=>{
-      const linha=document.createElement('div'); linha.className='kpi-sub'; linha.style.cssText='margin-top:1px;';
-      const forte=document.createElement('strong'); forte.style.color='#dce5f2'; forte.textContent=moeda(v.valor);
-      linha.append(['🥇','🥈','🥉'][i]+' ',forte,' · '+(v.vendedora||'sem vendedora')+(v.hora?' · '+v.hora:''));
+      const linha=document.createElement('div'); linha.className='kpi-sub'; linha.style.cssText='display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap;';
+      const foto=document.createElement('span'); foto.style.cssText='display:inline-flex;align-items:center;gap:4px;'; foto.innerHTML=window.BiobelEquipeFotos?.avatar(v.vendedora||'',30)||'';
+      const pessoa=document.createElement('span'); pessoa.textContent=['🥇','🥈','🥉'][i]+' '+(v.vendedora||'sem vendedora')+(v.hora?' · '+v.hora:'');
+      const forte=document.createElement('strong'); forte.style.cssText='color:#dce5f2;margin-left:auto;'; forte.textContent=moeda(v.valor);
+      linha.append(foto,pessoa,forte);
       topEl.appendChild(linha);
      });
      topEl.style.display='';
