@@ -3,7 +3,7 @@
  'use strict';
  const repo='jhoncorretor2025-blip/biobel-site',branch='main',base='https://api.github.com/repos/'+repo+'/contents/';
  const $=id=>document.getElementById(id);
- const norm=s=>String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ');
+ const norm=s=>String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
  const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'vendedora';
  let previewUrl='';
  function status(s,ok){const el=$('biobelFotoStatus');if(el){el.textContent=s;el.style.color=ok?'#27d7a0':'#fbbf24'}}
@@ -23,7 +23,7 @@
   const r=await fetch(base+path,{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message,content,branch,...(sha?{sha}:{})})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||('GitHub respondeu '+r.status));return j;
  }
- function decodeContent(content){const raw=atob(String(content||'').replace(/\\s/g,''));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+ function decodeContent(content){const raw=atob(String(content||'').replace(/\s/g,''));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
  function encodeContent(value){const bytes=new TextEncoder().encode(value);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
  async function send(){
   const name=$('biobelFotoNome')?.value.trim(),file=$('biobelFotoArquivo')?.files?.[0],token=$('biobelFotoToken')?.value.trim(),btn=$('biobelFotoEnviar');
@@ -39,7 +39,7 @@
    const idx='equipe/fotos.json',oldIndex=await get(idx,token);let map={};
    if(oldIndex?.content){try{map=JSON.parse(decodeContent(oldIndex.content))||{}}catch(_){throw Error('O arquivo equipe/fotos.json está inválido. Peça uma correção antes de enviar.')}}
    map[norm(name)]='./'+path+'?v='+Date.now();
-   await putFile(idx,encodeContent(JSON.stringify(map,null,2)+'\\n'),token,oldIndex?.sha,'Atualiza índice de fotos da equipe');
+   await putFile(idx,encodeContent(JSON.stringify(map,null,2)+'\n'),token,oldIndex?.sha,'Atualiza índice de fotos da equipe');
    status('✅ Foto de '+name+' publicada! Aguarde a atualização do GitHub Pages e reabra Minhas Vendas e Análises.',true);
    $('biobelFotoArquivo').value='';$('biobelFotoToken').value='';preview(null);
    if(window.BiobelEquipeFotos?.carregar)window.BiobelEquipeFotos.carregar(true);
