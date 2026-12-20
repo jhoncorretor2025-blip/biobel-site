@@ -28,6 +28,7 @@
  async function send(){
   const name=$('biobelFotoNome')?.value.trim(),file=$('biobelFotoArquivo')?.files?.[0],token=$('biobelFotoToken')?.value.trim(),btn=$('biobelFotoEnviar');
   if(!name||!file||!token){status('Preencha o nome exatamente como aparece na planilha, escolha a foto e informe o token.');return}
+  if(!['yasmin','alessandra','day','carol'].includes(norm(name))){status('Nome não reconhecido. Use exatamente Yasmin, Alessandra, Day ou Carol, conforme a planilha.');return}
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>2*1024*1024){status('Arquivo inválido. Use JPG, PNG ou WebP com no máximo 2 MB.');return}
   btn.disabled=true;status('Enviando foto para o repositório…');
   try{
