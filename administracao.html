@@ -555,7 +555,30 @@ body.light-mode [style*="color:#93a3ba"]{color:#334155!important}
    <button type="button" class="funcionarios-subtab" data-func-aba="desligamentos" onclick="mostrarSubAbaFuncionarios('desligamentos')">🚪 Desligamentos</button>
    <button type="button" class="funcionarios-subtab" data-func-aba="ex" onclick="mostrarSubAbaFuncionarios('ex')">🗄️ Ex-funcionários</button>
   </div>
-  <section class="adv-card no-print" id="biobelEquipeFotosCard" style="margin:12px 0;border-color:rgba(39,215,160,.3);"><div class="adv-card-title"><h3>📸 Fotos da equipe nos rankings</h3><span>publica a imagem na pasta equipe/fotos do GitHub</span></div><p style="font-size:11px;color:#93a3ba;margin-bottom:10px;">JPG, PNG ou WebP de até 2 MB. Para publicar, use um token Fine-grained do GitHub limitado ao repositório biobel-site, com permissão Contents: Read and write. O token é usado somente durante o envio e não fica salvo no navegador.</p><label for="biobelFotoNome" style="display:block;font-size:11px;font-weight:800;margin:8px 0 4px;">Nome da vendedora (igual à planilha)</label><input id="biobelFotoNome" type="text" placeholder="Ex.: Gabriela" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;"><label for="biobelFotoArquivo" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Foto</label><input id="biobelFotoArquivo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:11px;"><label for="biobelFotoToken" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Token GitHub (não será armazenado)</label><input id="biobelFotoToken" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;"><button id="biobelFotoEnviar" type="button" onclick="enviarFotoVendedoraBiobel()" style="margin-top:10px;background:#0ea97a;color:#04241a;border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;cursor:pointer;">⬆️ Enviar foto para o GitHub</button><div id="biobelFotoStatus" role="status" aria-live="polite" style="font-size:11px;color:#93a3ba;margin-top:8px;"></div></section><section id="painelFuncionariosAtivos" class="funcionarios-subpanel" aria-label="Funcionários ativos">
+  <section class="adv-card no-print" id="biobelEquipeFotosCard" style="margin:12px 0;border-color:rgba(39,215,160,.3);">
+   <div class="adv-card-title"><h3>📸 Fotos da equipe nos rankings</h3><span>Yasmin · Alessandra · Day · Carol</span></div>
+   <p style="font-size:11px;color:#93a3ba;margin-bottom:10px;">Envie uma foto real por vez. Aceita JPG, PNG ou WebP de até 2 MB. O nome precisa ser igual ao da planilha. A imagem será publicada na pasta da equipe e aparecerá nos rankings após o Pages atualizar.</p>
+   <label for="biobelFotoNome" style="display:block;font-size:11px;font-weight:800;margin:8px 0 4px;">Nome da vendedora (igual à planilha)</label>
+   <input id="biobelFotoNome" list="biobelFotoNomes" type="text" placeholder="Yasmin, Alessandra, Day ou Carol" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;">
+   <datalist id="biobelFotoNomes"><option value="Yasmin"><option value="Alessandra"><option value="Day"><option value="Carol"></datalist>
+   <label for="biobelFotoArquivo" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Foto</label>
+   <input id="biobelFotoArquivo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:11px;">
+   <div id="biobelFotoPreview" style="display:flex;align-items:center;gap:12px;min-height:96px;margin-top:8px;padding:8px;border:1px dashed #29405b;border-radius:10px;"><span style="color:#93a3ba;font-size:11px;">A prévia da foto aparecerá aqui.</span></div>
+   <details style="margin-top:10px;padding:9px 10px;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;">
+    <summary style="font-size:11px;font-weight:800;cursor:pointer;color:#dce5f2;">🔑 Como criar o token temporário do GitHub</summary>
+    <ol style="font-size:10.5px;color:#93a3ba;line-height:1.6;padding-left:18px;margin-top:8px;">
+     <li>Abra GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+     <li>Crie um token com acesso somente ao repositório <b>biobel-site</b>.</li>
+     <li>Em Repository permissions, selecione <b>Contents: Read and write</b>. Não habilite outras permissões.</li>
+     <li>Gere o token, cole no campo abaixo, envie a foto e ele será apagado do formulário.</li>
+    </ol>
+    <p style="font-size:10px;color:#fbbf24;margin-top:6px;">⚠️ Nunca envie o token por WhatsApp ou cole em conversas. Ele não fica salvo no navegador.</p>
+   </details>
+   <label for="biobelFotoToken" style="display:block;font-size:11px;font-weight:800;margin:10px 0 4px;">Token GitHub temporário</label>
+   <input id="biobelFotoToken" type="password" autocomplete="off" placeholder="Cole aqui somente nesta tela" style="width:100%;background:#0b1728;border:1px solid #1e2c42;border-radius:9px;padding:9px 11px;color:#dce5f2;">
+   <button id="biobelFotoEnviar" type="button" onclick="enviarFotoVendedoraBiobel()" style="margin-top:10px;background:#0ea97a;color:#04241a;border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;cursor:pointer;">⬆️ Enviar foto para o GitHub</button>
+   <div id="biobelFotoStatus" role="status" aria-live="polite" style="font-size:11px;color:#93a3ba;margin-top:8px;"></div>
+  </section><section id="painelFuncionariosAtivos" class="funcionarios-subpanel" aria-label="Funcionários ativos">
    <div class="funcionarios-ativos-resumo">
     <div>
      <div class="funcionarios-mini-label">EQUIPE ATUAL</div>
