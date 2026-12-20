@@ -18,7 +18,7 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('install', (event) => {
- event.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await Promise.all(ARQUIVOS_ESSENCIAIS.map(async p=>{try{const r=await fetch(p,{cache:'reload'});if(r&&r.ok&&r.status===200&&r.type==='basic')await c.put(p,r)}catch(_){}});await self.skipWaiting()})());
+ event.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await Promise.all(ARQUIVOS_ESSENCIAIS.map(async p=>{try{const r=await fetch(p,{cache:'reload'});if(r&&r.ok&&r.status===200&&r.type==='basic')await c.put(p,r)}catch(_){}}));await self.skipWaiting()})());
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
