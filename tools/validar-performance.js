@@ -12,7 +12,7 @@ const planilha=read('biobel-planilha-leitura.js');
 const governanca=read('biobel-governanca.js');
 const serviceWorker=read('service-worker.js');
 const shell=read('biobel-shell-v1168.js');
-const version=(shell.match(/BIOBEL_VERSION\s*=\s*"([^"]+)"/)||[])[1]?.replace(/^v/,'');
+const version=(shell.split('BIOBEL_VERSION="')[1]||'').split('"')[0].replace(/^v/,'');
 assert.ok(version,'BIOBEL_VERSION precisa existir no shell ativo.');
 const comparacao=read('biobel-planilha-comparacao.js');
 const login=read('login.html');
