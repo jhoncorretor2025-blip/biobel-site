@@ -1,7 +1,7 @@
 /* Biobel — fotos oficiais da equipe v12.25 */
 (function(){
  'use strict';
- const norm=s=>String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ');
+ const norm=s=>String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
  let fotos={},pending=null,ready=false;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function bust(url){if(!url)return '';try{const u=new URL(url,document.baseURI);u.searchParams.set('v',String(window.BIOBEL_FOTOS_REV||Date.now()));return u.href}catch(_){return url+(url.includes('?')?'&':'?')+'v='+Date.now()}}
