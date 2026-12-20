@@ -1,4 +1,4 @@
-/* Biobel v12.26 — fotos e indicadores de Minhas Vendas. */
+/* Biobel v12.27 — fotos e indicadores de Minhas Vendas. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';

@@ -1,3 +1,9 @@
+## v12.27 — 20/12/2026
+- 🏅 **Destaques das vendedoras (Dashboard):** novo módulo `biobel-melhores-vendedoras.js` e contêiner `#biobelMelhoresVendedoras` logo abaixo do bloco de KPIs, com 5 cards compactos: melhor vendedora do dia, da semana (segunda até hoje), do mês, da manhã (até 12h) e da tarde (12h em diante), estas duas calculadas sobre as vendas de hoje.
+- 📊 **Dados:** lê o `daysData` real do app (mesmas fontes do ranking: `vendedoras`/`vendedorasDetalhe`, com `registrosVendas` como alternativa; manhã/tarde usam o horário exato ou o turno). Sem venda no período: mensagem explicada; sem horário na planilha: aviso próprio; planilha que não chega em 12 s: erro explicado.
+- 🔒 O topo (Meta do mês, Venda hoje, Líder do dia com Top 3 e botões), login, planilha, fórmulas e gráficos não foram alterados.
+- ♻️ **Versão/cache:** shell, páginas e Service Worker alinhados à v12.27; módulo novo incluído no cache offline.
+
 ## v12.26 — 20/12/2026
 - 🐞 **Causa raiz do "Aguardando dados..." eterno na aba Vendedoras:** `biobel-vendedoras-visual.js` lia `window.daysData`, mas o app declara `let daysData` (variável global lexical), que nunca vira propriedade de `window`. O módulo enxergava sempre uma lista vazia. Agora lê `daysData` diretamente.
 - 🏆 **Vendedoras:** ranking com avatar/inicial, medalha, barra e % do total; gráficos com rótulos (R$ nas barras, % na pizza); insight 💡 do app preservado.

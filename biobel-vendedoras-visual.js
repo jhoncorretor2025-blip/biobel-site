@@ -1,4 +1,4 @@
-/* Biobel — ranking, fotos e gráficos de vendedoras v12.26
+/* Biobel — ranking, fotos e gráficos de vendedoras v12.27
    CORREÇÃO DO "AGUARDANDO DADOS..." ETERNO
    Causa: este módulo lia window.daysData, mas o app declara "let daysData" (variável global lexical),
    que NUNCA vira propriedade de window. Resultado: o módulo via sempre uma lista vazia.
@@ -255,7 +255,7 @@
  function schedule(force){setTimeout(function(){safeRender(force)},0)}
 
  window.renderSellerRanking=function(){safeRender(false)};   /* o app chama esta função depois de ler a planilha */
- window.BiobelVendedorasVisual={versao:'12.26',render:safeRender,retry:retry,lerDias:readDays};
+ window.BiobelVendedorasVisual={versao:'12.27',render:safeRender,retry:retry,lerDias:readDays};
 
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){schedule(false)},{once:true});else schedule(false);
  window.addEventListener('biobel:fotos-equipe-ready',function(){schedule(true)});
