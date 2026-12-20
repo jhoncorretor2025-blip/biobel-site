@@ -1,4 +1,4 @@
-/* Biobel — fotos oficiais da equipe v12.25 */
+/* Biobel — fotos oficiais da equipe v12.26 */
 (function(){
  'use strict';
  const norm=s=>String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
@@ -7,7 +7,7 @@
  function bust(url){if(!url)return '';try{const u=new URL(url,document.baseURI);u.searchParams.set('v',String(window.BIOBEL_FOTOS_REV||Date.now()));return u.href}catch(_){return url+(url.includes('?')?'&':'?')+'v='+Date.now()}}
  function carregar(force){
   if(pending&&!force)return pending;
-  pending=fetch('./equipe/fotos.json?v=12.25&ts='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Índice de fotos indisponível');return r.json()}).then(x=>{
+  pending=fetch('./equipe/fotos.json?v=12.26&ts='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Índice de fotos indisponível');return r.json()}).then(x=>{
    const map={};if(x&&typeof x==='object'&&!Array.isArray(x))Object.entries(x).forEach(([k,v])=>{if(typeof v==='string'&&v.trim())map[norm(k)]=bust(v.trim())});
    fotos=map;ready=true;window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready'));return fotos;
   }).catch(e=>{ready=true;console.warn('[Biobel] Não foi possível carregar equipe/fotos.json:',e);window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready'));return fotos}).finally(()=>{pending=null});

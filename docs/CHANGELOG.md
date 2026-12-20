@@ -1,3 +1,11 @@
+## v12.26 — 20/12/2026
+- 🐞 **Causa raiz do "Aguardando dados..." eterno na aba Vendedoras:** `biobel-vendedoras-visual.js` lia `window.daysData`, mas o app declara `let daysData` (variável global lexical), que nunca vira propriedade de `window`. O módulo enxergava sempre uma lista vazia. Agora lê `daysData` diretamente.
+- 🏆 **Vendedoras:** ranking com avatar/inicial, medalha, barra e % do total; gráficos com rótulos (R$ nas barras, % na pizza); insight 💡 do app preservado.
+- ⏱️ **Timeout e fallback:** se os dados não chegam em 12 s (`window.BIOBEL_VENDEDORAS_TIMEOUT_MS` ajusta), aparece erro explicado com botão "Tentar de novo"; falha do Chart.js e planilha sem vendedoras também têm mensagem própria.
+- 📊 **Minhas Vendas:** gráficos sem animação (não ficam em zero ao redesenhar), eixos legíveis, mensagem quando Chart.js não carrega ou não há vendas, e barras no ranking da semana.
+- 🔒 Nenhuma fórmula, valor de venda, login, chave de armazenamento ou rotina de sincronização foi alterada.
+- ♻️ **Versão/cache:** shell, páginas, fotos e Service Worker alinhados à v12.26.
+
 ## v12.25 — 20/12/2026
 - 📸 **Fotos da equipe:** carregamento do índice sem cache antigo, busca de nomes sem diferença entre maiúsculas/minúsculas e acentos, cache-busting para fotos atualizadas e fallback com orientação para cadastrar a imagem.
 - 🏆 **Ranking de vendedoras:** renderização acionada após a leitura real da planilha e após a disponibilidade do Chart.js; ranking com foto/avatar, medalhas e barras, com estados explicativos quando não houver dados.

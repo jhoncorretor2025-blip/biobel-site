@@ -1,4 +1,4 @@
-/* Biobel v12.25 — fotos e indicadores de Minhas Vendas. */
+/* Biobel v12.26 — fotos e indicadores de Minhas Vendas. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';
@@ -109,7 +109,7 @@
     commissionSub=hit?'Estimativa individual pelo nível de premiação vigente da Administração.':'Potencial por pessoa ao atingir '+brl(target.meta)+' de faturamento da loja: '+brl(value)+'.';
    }
   }
-  const rankingHtml=ranking.length?ranking.map(([n,v],i)=>'<div class="mv-rank-row '+(n===name?'mv-rank-me':'')+'"><span style="display:flex;align-items:center;gap:7px;">'+(window.BiobelEquipeFotos?.avatar(n,30)||'')+(i<3?['🥇','🥈','🥉'][i]+' ':'')+esc(nameMap[n]||n)+'</span><strong>'+brl(v)+'</strong></div>').join(''):'<p class="mv-muted">Sem vendas registradas nesta semana.</p>';
+  const rankingHtml=ranking.length?ranking.map(([n,v],i)=>'<div class="mv-rank-row '+(n===name?'mv-rank-me':'')+'"><span style="display:flex;align-items:center;gap:7px;">'+(window.BiobelEquipeFotos?.avatar(n,30)||'')+(i<3?['🥇','🥈','🥉'][i]+' ':'')+esc(nameMap[n]||n)+'</span><strong>'+brl(v)+'</strong></div><div class="mv-bar" style="margin:-2px 0 6px;height:6px"><i style="width:'+(ranking[0][1]>0?Math.max(2,v/ranking[0][1]*100):0).toFixed(1)+'%"></i></div>').join(''):'<p class="mv-muted">Sem vendas registradas nesta semana.</p>';
   const dailyRows=dates.filter(x=>same(x.date,today0)).flatMap(x=>Object.entries(salesOf(x.d)).map(([n,v])=>({n,v}))).sort((a,b)=>b.v-a.v);
   const dailyHtml=dailyRows.length?dailyRows.map(x=>'<div class="mv-rank-row"><span>'+esc(nameMap[x.n]||x.n)+'</span><strong>'+brl(x.v)+'</strong></div>').join(''):'<p class="mv-muted">Nenhuma venda lançada hoje.</p>';
   const variation=(a,b)=>b>0?((a-b)/b*100):null;
@@ -136,15 +136,31 @@
   desenharGraficosMinhasVendas(rankingMap,thisMonth);
  }
  function desenharGraficosMinhasVendas(rankingMap,thisMonth){
-  if(!window.Chart)return;
+  const ids=['mvGraficoBarras','mvGraficoPizza','mvGraficoLinha'];
+  const note=(id,msg,retry)=>{const c=$(id),box=c&&c.parentElement;if(!box)return;let n=box.querySelector('.mv-chart-status');if(!n){n=document.createElement('div');n.className='mv-chart-status mv-muted';n.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:12px';box.appendChild(n)}n.innerHTML=esc(msg)+(retry?'<button type="button" data-mv-retry style="background:#2f78e0;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer">🔄 Tentar de novo</button>':'');c.style.display='none';};
+  const clear=id=>{const c=$(id);if(!c)return;c.parentElement?.querySelector('.mv-chart-status')?.remove();c.style.display='block';};
+  if(!window.Chart){
+   ids.forEach(id=>note(id,'⏳ Carregando gráficos…'));
+   const loader=typeof window.biobelEnsureChart==='function'?window.biobelEnsureChart():Promise.resolve(window.biobelChartsReady).then(()=>window.Chart);
+   Promise.race([loader,new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado')),10000))]).then(C=>{if(!C)throw new Error('indisponível');if($('minhasVendasModal')?.style.display==='flex')render();}).catch(()=>ids.forEach(id=>note(id,'📉 Não consegui carregar os gráficos agora. Os números ao lado continuam corretos.',true)));
+   return;
+  }
   const pal=['#27d7a0','#4f9cff','#fbbf24','#fb7185','#a78bfa','#2dd4bf'];
-  const draw=(id,type,data,options)=>{const c=$(id);if(!c)return;window.__mvCharts=window.__mvCharts||{};window.__mvCharts[id]?.destroy();window.__mvCharts[id]=new Chart(c,{type,data,options:Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1',boxWidth:9,font:{size:10}}}}},options||{})})};
+  const axis={ticks:{color:'#93a3ba'},grid:{color:'rgba(148,163,184,.12)'}};
+  const draw=(id,type,data,options,vazio)=>{
+   const c=$(id);if(!c)return;
+   if(vazio){note(id,vazio);return;}
+   clear(id);window.__mvCharts=window.__mvCharts||{};
+   try{window.__mvCharts[id]?.destroy();window.Chart.getChart?.(c)?.destroy();}catch(e){}
+   try{window.__mvCharts[id]=new Chart(c,{type,data,options:Object.assign({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{color:'#cbd5e1',boxWidth:9,font:{size:10}}}}},options||{})});}
+   catch(e){console.warn('[Biobel] Gráfico indisponível',id,e);note(id,'📉 Não foi possível desenhar este gráfico.',true);}
+  };
   const rows=Object.entries(rankingMap).sort((a,b)=>b[1]-a[1]);
-  draw('mvGraficoBarras','bar',{labels:rows.map(x=>x[0]),datasets:[{data:rows.map(x=>x[1]),backgroundColor:rows.map((_,i)=>pal[i%pal.length]),borderRadius:6}]},{indexAxis:'y',plugins:{legend:{display:false}}});
+  draw('mvGraficoBarras','bar',{labels:rows.map(x=>x[0]),datasets:[{label:'Vendas',data:rows.map(x=>x[1]),backgroundColor:rows.map((_,i)=>pal[i%pal.length]),borderRadius:6}]},{indexAxis:'y',scales:{x:Object.assign({beginAtZero:true},axis,{ticks:{color:'#93a3ba',maxTicksLimit:4,callback:v=>brl(v)}}),y:{ticks:{color:'#dce5f2'},grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>brl(c.raw)}}}},rows.length?'':'Sem vendas registradas nesta semana ainda.');
   const share={};thisMonth.forEach(x=>Object.entries(salesOf(x.d)).forEach(([n,v])=>share[n]=(share[n]||0)+v));const sr=Object.entries(share).sort((a,b)=>b[1]-a[1]);
-  draw('mvGraficoPizza','doughnut',{labels:sr.map(x=>x[0]),datasets:[{data:sr.map(x=>x[1]),backgroundColor:sr.map((_,i)=>pal[i%pal.length]),borderWidth:2,borderColor:'#101f34'}]},{cutout:'58%'});
-  const days=thisMonth.map(x=>x.d).sort((a,b)=>{const [da,ma]=String(a.dia).split('.').map(Number),[db,mb]=String(b.dia).split('.').map(Number);return ma*100+da-(mb*100+db)}),names=[...new Set(days.flatMap(d=>Object.keys(salesOf(d))))];
-  draw('mvGraficoLinha','line',{labels:days.map(d=>d.dia),datasets:names.map((n,i)=>({label:n,data:days.map(d=>salesOf(d)[n]||0),borderColor:pal[i%pal.length],backgroundColor:pal[i%pal.length],tension:.25,pointRadius:2,fill:false}))},{interaction:{mode:'index',intersect:false}});
+  draw('mvGraficoPizza','doughnut',{labels:sr.map(x=>x[0]),datasets:[{data:sr.map(x=>x[1]),backgroundColor:sr.map((_,i)=>pal[i%pal.length]),borderWidth:2,borderColor:'#101f34'}]},{cutout:'58%',plugins:{legend:{position:'bottom',labels:{color:'#cbd5e1',boxWidth:9,font:{size:10}}},tooltip:{callbacks:{label:c=>{const t=sr.reduce((a,b)=>a+b[1],0);return c.label+': '+brl(c.raw)+' ('+(t?c.raw/t*100:0).toFixed(1)+'%)'}}}}},sr.length?'':'Sem vendas registradas neste mês ainda.');
+  const days=thisMonth.map(x=>x.d).sort((a,b)=>{const [da,ma]=String(a.dia).split('.').map(Number),[db,mb]=String(b.dia).split('.').map(Number);return ma*100+da-(mb*100+db)}).filter(d=>Object.keys(salesOf(d)).length),names=[...new Set(days.flatMap(d=>Object.keys(salesOf(d))))];
+  draw('mvGraficoLinha','line',{labels:days.map(d=>d.dia),datasets:names.map((n,i)=>({label:n,data:days.map(d=>salesOf(d)[n]||0),borderColor:pal[i%pal.length],backgroundColor:pal[i%pal.length],tension:.25,pointRadius:3,fill:false}))},{interaction:{mode:'index',intersect:false},scales:{x:{ticks:{color:'#93a3ba',maxRotation:0,autoSkip:true},grid:{display:false}},y:Object.assign({beginAtZero:true},axis,{ticks:{color:'#93a3ba',maxTicksLimit:5,callback:v=>brl(v)}})}},days.length?'':'Sem vendas registradas neste mês ainda.');
  }
  function open(){const panel=$('minhasVendasModal');if(!panel)return;panel.style.display='flex';document.body.style.overflow='hidden';render();}
  function close(){const panel=$('minhasVendasModal');if(panel)panel.style.display='none';document.body.style.overflow='';}
@@ -153,6 +169,7 @@
  document.addEventListener('DOMContentLoaded',function(){
   $('btnMinhasVendas')?.addEventListener('click',open);
   $('minhasVendasFechar')?.addEventListener('click',close);
+  $('minhasVendasModal')?.addEventListener('click',e=>{if(e.target.closest?.('[data-mv-retry]'))render();});
   $('minhasVendasModal')?.addEventListener('click',e=>{if(e.target.id==='minhasVendasModal')close();});
   $('minhasVendasVendedora')?.addEventListener('change',e=>{localStorage.setItem(KEY,e.target.value);render();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
