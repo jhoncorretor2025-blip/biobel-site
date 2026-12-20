@@ -61,5 +61,11 @@
  window.addEventListener('biobel:data-updated',schedule);
  window.addEventListener('biobel:planilha-carregada',schedule);
  if(window.biobelChartsReady&&typeof window.biobelChartsReady.then==='function')window.biobelChartsReady.then(schedule).catch(e=>console.warn('[Biobel] Chart.js indisponível',e));
+ const section=$('infoSecaoVendedoras');
+ if(section&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{if(getComputedStyle(section).display!=='none')setTimeout(schedule,80)});
+  observer.observe(section,{attributes:true,attributeFilter:['style','class']});
+ }
+ document.addEventListener('click',e=>{if(e.target?.closest?.('#chipInfoVendedoras'))setTimeout(schedule,120)});
  let tries=0;const timer=setInterval(()=>{schedule();if(++tries>=12)clearInterval(timer)},1000);
 })();
