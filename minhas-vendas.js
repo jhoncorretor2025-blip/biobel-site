@@ -1,4 +1,4 @@
-/* Biobel v12.24 — foto da vendedora selecionada no cabeçalho de Minhas Vendas. */
+/* Biobel v12.25 — fotos e indicadores de Minhas Vendas. */
 (function(){
  'use strict';
  const KEY='biobel_minhas_vendas_v1';
