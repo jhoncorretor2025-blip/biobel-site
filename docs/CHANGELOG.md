@@ -1,3 +1,9 @@
+## v12.33
+- Corrigido fallback de versão no indicador principal: todos os estados usam a versão global do shell, sem fallback antigo v12.31.
+- Corrigido clique nos avatares: captura no `window` antes dos listeners do `document`; o editor permanece montado se um renderer remover o modal.
+- A conferência de leitura local agora termina em estado explícito de falha sem confirmação após 40 segundos, salvo se a leitura online concluir antes.
+- Atualizados os parâmetros de cache e o Service Worker para v12.33.
+
 ## v12.32 — 20/12/2026
 - 📸 **Fotos compartilhadas da equipe:** os avatares de Destaques, ranking e Minhas Vendas agora abrem um editor simples ao clicar, sem redirecionar para a Gerência.
 - ✂️ **Editor de imagem:** seleção de arquivo, recorte quadrado, zoom, reposicionamento, salvar e remover foto.
