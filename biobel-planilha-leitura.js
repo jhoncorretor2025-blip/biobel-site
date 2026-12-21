@@ -314,12 +314,13 @@ function restaurarUltimaLeituraPlanilha(spreadsheetId){
     badge.className='conn-badge conn-local-pending';
     badge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · verificando online…';
     badge.title='Dados locais restaurados; aguardando o resultado da leitura online.';
-    const pendingBadge=badge;
     setTimeout(()=>{
-     if(pendingBadge.isConnected && pendingBadge.classList.contains('conn-local-pending')){
-      pendingBadge.className='conn-badge conn-error';
-      pendingBadge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · sem confirmação online';
-      pendingBadge.title='A leitura online não confirmou os dados. Os dados locais continuam disponíveis; use Atualizar para tentar novamente.';
+     // Reconsulta o elemento pelo ID: o cabeçalho pode ter sido recriado durante a leitura.
+     const currentBadge=document.getElementById('connBadge');
+     if(currentBadge && !currentBadge.classList.contains('conn-ok') && !currentBadge.classList.contains('conn-error')){
+      currentBadge.className='conn-badge conn-error';
+      currentBadge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · sem confirmação online';
+      currentBadge.title='A leitura online não confirmou os dados. Os dados locais continuam disponíveis; use Atualizar para tentar novamente.';
      }
     },40000);
    }
