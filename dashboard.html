@@ -993,7 +993,7 @@ body.light-mode .biobel-date-filter input{background:#f8fafc;border-color:#d7e1e
    if(cal&&out&&cal.children.length){out.innerHTML=Array.from(cal.children).slice(0,5).map(el=>'<span class="biobel-calendar-chip">'+el.innerText.replace(/\s+/g,' ').trim()+'</span>').join('')||'<span class="biobel-calendar-chip">Nenhum evento próximo.</span>';}
   }catch(e){console.warn('Dashboard compacto:',e);}
  }
- window.addEventListener('biobel:data-updated',()=>setTimeout(renderCompact,700));setTimeout(renderCompact,2200);window.biobelSetIntervalVisivel?window.biobelSetIntervalVisivel(renderCompact,60000):// KPIs são redesenhados somente quando os dados mudam ou quando a pessoa altera a data. Sem polling visual.
+ window.addEventListener('biobel:data-updated',()=>setTimeout(renderCompact,700));setTimeout(renderCompact,2200); // Sem polling visual: só redesenha quando os dados mudam ou a data é alterada.
  async function atualizarClimaKpiCompacto(){
   try{
    const el=document.getElementById('kpiClimaCard'), sub=document.getElementById('kpiClimaCardSub'); if(!el)return;
