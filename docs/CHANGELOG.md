@@ -1,3 +1,7 @@
+## v12.31 — 20/12/2026
+- 🏷️ Cabeçalho compartilhado: a versão do sistema aparece em destaque como **Biobel v12.31** no indicador superior; o horário de sincronização permanece menor ao lado.
+- 🛡️ Preservação: sem alterações em login, fotos da equipe, layout dos Destaques, gráficos, fórmulas ou lógica de carregamento da v12.30.
+
 ## v12.30 — 20/12/2026
 - ⏱️ Leitura da planilha: o timeout agora cobre a transferência e o consumo completo do corpo HTTP (JSON, texto ou XLSX), não apenas a chegada dos cabeçalhos.
 - 🧊 Visão Geral: corrigido o trecho JavaScript inválido que interrompia o script de KPIs; removido o agendamento periódico de renderização.
