@@ -266,12 +266,16 @@ async function lerPlanilhaViaAppsScript(spreadsheetId,proxyUrl,timeoutMs=12000){
 }
 function salvarUltimaLeituraPlanilha(spreadsheetId,dados){
  try{
+  const anterior=JSON.parse(localStorage.getItem('biobel_ultima_leitura_planilha_v1')||'null');
+  // Não regrava o cache nem avança "Salvo às" se os dados da planilha não mudaram.
+  if(anterior?.spreadsheetId===spreadsheetId && Array.isArray(anterior.days) && JSON.stringify(anterior.days)===JSON.stringify(dados)) return false;
   localStorage.setItem('biobel_ultima_leitura_planilha_v1',JSON.stringify({
    spreadsheetId,
    savedAt:new Date().toISOString(),
    days:dados
   }));
- }catch(e){ console.warn('Não consegui guardar a última leitura da planilha:',e); }
+  return true;
+ }catch(e){ console.warn('Não consegui guardar a última leitura da planilha:',e); return false; }
 }
 function restaurarUltimaLeituraPlanilha(spreadsheetId){
  try{
@@ -294,8 +298,8 @@ function restaurarUltimaLeituraPlanilha(spreadsheetId){
    const badge=document.getElementById('connBadge');
    if(badge && !(badge.className||'').includes('conn-ok')){
     badge.className='conn-badge';
-    badge.textContent='📦 Dados salvos '+(mesmoDia?'às ':'de ')+dt+' · verificando atualização online';
-    badge.title='Leitura local restaurada. A atualização online será confirmada pelo próximo resultado da planilha.';
+    badge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · aguardando confirmação online';
+    badge.title='Leitura local restaurada. A conferência online está em andamento; o status será atualizado quando terminar.';
    }
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',desenhar,{once:true}); else desenhar();
