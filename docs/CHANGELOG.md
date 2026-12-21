@@ -1,3 +1,11 @@
+## v12.30 — 20/12/2026
+- ⏱️ Leitura da planilha: o timeout agora cobre a transferência e o consumo completo do corpo HTTP (JSON, texto ou XLSX), não apenas a chegada dos cabeçalhos.
+- 🧊 Visão Geral: corrigido o trecho JavaScript inválido que interrompia o script de KPIs; removido o agendamento periódico de renderização.
+- 💾 Backup automático: exclui auditoria, lixeira, log de alterações, cache regenerável e o próprio arquivo de backup; evita cópia recursiva e crescimento do snapshot.
+- 🧾 Governança: gravações técnicas e chaves internas deixam de gerar eventos de auditoria; módulo deixa de registrar um segundo Service Worker com versão diferente.
+- 🎯 Meta N2: não regrava a meta nem altera o horário de salvamento quando valor e aba continuam iguais.
+- ♻️ Versão do shell e cache offline atualizados para v12.30.
+
 ## v12.29 — 20/12/2026
 - 🔒 A leitura online da planilha passa a respeitar uma única execução em andamento; não invalida nem duplica requisições ativas.
 - ⏱️ Timeout de segurança reduzido para encerrar a leitura sem deixar o estado de verificação preso.
