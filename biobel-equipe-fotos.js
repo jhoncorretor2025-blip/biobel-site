@@ -70,7 +70,7 @@
   pending=fetch(ENDPOINT+'?acao=listar&_='+Date.now(),{method:'GET',mode:'cors',cache:'no-store',credentials:'omit'})
    .then(function(r){if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);return r.json()})
    .then(function(data){
-    if(!data||data.ok!==true||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
+    if(!data||!(data.success===true||data.ok===true)||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
     fotos=normalizarFotos(data.fotos);syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
     window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready',{detail:{fotos:Object.assign({},fotos)}}));
     return fotos;
@@ -132,8 +132,8 @@
    if(!img)return;save.disabled=true;remove.disabled=true;help.textContent='Enviando foto para a Biobel…';
    try{
     var dataUrl=canvas.toDataURL('image/jpeg',.88),base64=dataUrl.split(',')[1];
-    await enviar({acao:'salvar',nome:nome,imagemBase64:base64});
-    var atual=await carregar(true);
+    await enviar({acao:'salvar',nome:nome,base64:base64,mimeType:'image/jpeg'});
+    var atual=await confirmarFoto(nome,true);
     if(!atual[norm(nome)])throw Error('A ponte não confirmou a nova foto. Tente novamente.');
     fechar();toast('✅ Foto de '+nome+' atualizada para todos!');
    }catch(e){console.warn('[Biobel] Falha ao salvar foto:',e);help.textContent='Não foi possível confirmar o salvamento. Verifique a conexão e tente novamente.';save.disabled=false;remove.disabled=false;toast('Não consegui confirmar o envio da foto.',true)}
@@ -144,7 +144,7 @@
    save.disabled=true;remove.disabled=true;help.textContent='Removendo foto…';
    try{
     await enviar({acao:'remover',nome:nome});
-    var atual=await carregar(true);
+    var atual=await confirmarFoto(nome,false);
     if(atual[norm(nome)])throw Error('A ponte ainda está retornando a foto anterior.');
     fechar();toast('🗑️ Foto de '+nome+' removida para todos.');
    }catch(e){console.warn('[Biobel] Falha ao remover foto:',e);help.textContent='Não foi possível confirmar a remoção. Tente novamente.';save.disabled=false;remove.disabled=false;toast('Não consegui confirmar a remoção.',true)}
@@ -153,10 +153,30 @@
  }
  async function enviar(payload){
   var body=JSON.stringify(payload);
-  // text/plain é uma requisição CORS simples e evita o preflight OPTIONS do navegador.
-  // no-cors permite que o Apps Script processe o POST mesmo quando sua resposta é opaca;
-  // a confirmação é feita consultando novamente o GET ?acao=listar.
+  // Contrato do Apps Script: {nome, acao, base64, mimeType}; text/plain evita preflight CORS.
+  // A resposta no-cors é opaca; confirmar pelo GET listar antes de atualizar a interface.
   await fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body});
+ }
+ async function consultarPonte(){
+  var r=await fetch(ENDPOINT+'?acao=listar&_='+Date.now(),{method:'GET',mode:'cors',cache:'no-store',credentials:'omit'});
+  if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);
+  var data=await r.json();
+  if(!data||!(data.success===true||data.ok===true)||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
+  return normalizarFotos(data.fotos);
+ }
+ async function confirmarFoto(nome,deveExistir){
+  var ultima={};
+  for(var tentativa=0;tentativa<5;tentativa++){
+   if(tentativa)await new Promise(function(resolve){setTimeout(resolve,700)});
+   ultima=await consultarPonte();
+   if(Boolean(ultima[norm(nome)])===deveExistir){
+    fotos=ultima;syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
+    window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready',{detail:{fotos:Object.assign({},fotos)}}));
+    return fotos;
+   }
+  }
+  fotos=ultima;syncRevision=Date.now();salvarCache();atualizarAvatares();
+  return fotos;
  }
  document.addEventListener('click',function(e){
   var btn=e.target&&e.target.closest?e.target.closest('[data-biobel-avatar-name]'):null;
