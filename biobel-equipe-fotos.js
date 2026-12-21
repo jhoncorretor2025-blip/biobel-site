@@ -1,9 +1,9 @@
-/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.32 */
+/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.33 */
 (function(){
  'use strict';
  var ENDPOINT='https://script.google.com/macros/s/AKfycbyfn-NxjsGU4Pnbf_ksKiPu2bEfwggLa-KHbzb4Po-EN0CI9U8SJl0CbQxxfa5oQGq-/exec';
  var CACHE_KEY='biobel_equipe_fotos_bridge_cache_v1';
- var REV='12.32';
+ var REV='12.33';
  var fotos={},pending=null,ready=false,editorAberto=false,syncRevision=Date.now();
  var $=function(id){return document.getElementById(id)};
  var norm=function(s){return String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')};
@@ -178,12 +178,21 @@
   fotos=ultima;syncRevision=Date.now();salvarCache();atualizarAvatares();
   return fotos;
  }
- document.addEventListener('click',function(e){
-  var btn=e.target&&e.target.closest?e.target.closest('[data-biobel-avatar-name]'):null;
+ // Captura no window: ocorre antes dos listeners de captura registrados em document.
+ window.addEventListener('click',function(e){
+  var target=e.target&&e.target.nodeType===3?e.target.parentElement:e.target;
+  var btn=target&&target.closest?target.closest('[data-biobel-avatar-name]'):null;
   if(!btn)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   abrirEditor(btn.getAttribute('data-biobel-avatar-name')||'');
  },true);
+ // Mantém o editor vivo se algum renderer substituir o conteúdo da página.
+ var editorGuard=new MutationObserver(function(){
+  if(!editorAberto)return;
+  var overlay=$('biobelFotoEditorOverlay');
+  if(overlay&&!overlay.isConnected&&document.body)document.body.appendChild(overlay);
+ });
+ if(document.documentElement)editorGuard.observe(document.documentElement,{childList:true,subtree:true});
  window.BiobelEquipeFotos={carregar:carregar,foto:foto,avatar:avatar,falha:falha,norm:norm,get ready(){return ready},get fotos(){return Object.assign({},fotos)}};
  lerCache();
  carregar(false);
