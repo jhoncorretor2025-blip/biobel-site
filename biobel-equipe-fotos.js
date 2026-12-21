@@ -4,13 +4,13 @@
  var ENDPOINT='https://script.google.com/macros/s/AKfycbyfn-NxjsGU4Pnbf_ksKiPu2bEfwggLa-KHbzb4Po-EN0CI9U8SJl0CbQxxfa5oQGq-/exec';
  var CACHE_KEY='biobel_equipe_fotos_bridge_cache_v1';
  var REV='12.32';
- var fotos={},pending=null,ready=false,editorAberto=false;
+ var fotos={},pending=null,ready=false,editorAberto=false,syncRevision=Date.now();
  var $=function(id){return document.getElementById(id)};
  var norm=function(s){return String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')};
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  function bust(url){
   if(!url)return '';
-  try{var u=new URL(url,document.baseURI);u.searchParams.set('biobel_foto_v',REV+'-'+Date.now());return u.href}
+  try{var u=new URL(url,document.baseURI);u.searchParams.set('biobel_foto_v',REV+'-'+syncRevision);return u.href}
   catch(e){return url+(url.indexOf('?')>=0?'&':'?')+'biobel_foto_v='+REV+'-'+Date.now()}
  }
  function normalizarFotos(obj){
@@ -71,7 +71,7 @@
    .then(function(r){if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);return r.json()})
    .then(function(data){
     if(!data||data.ok!==true||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
-    fotos=normalizarFotos(data.fotos);ready=true;salvarCache();atualizarAvatares();
+    fotos=normalizarFotos(data.fotos);syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
     window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready',{detail:{fotos:Object.assign({},fotos)}}));
     return fotos;
    })
