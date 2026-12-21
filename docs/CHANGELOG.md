@@ -1,3 +1,12 @@
+## v12.29 — 20/12/2026
+- 🔒 A leitura online da planilha passa a respeitar uma única execução em andamento; não invalida nem duplica requisições ativas.
+- ⏱️ Timeout de segurança reduzido para encerrar a leitura sem deixar o estado de verificação preso.
+- 🧊 A Visão Geral deixa de re-renderizar os KPIs em intervalo fixo; atualiza quando os dados mudam ou a data é alterada.
+- 🔄 A conferência automática posterior foi espaçada para 10 minutos; troca de aba não dispara uma nova leitura imediatamente.
+- 💾 O cache da planilha não é regravado quando os dados permanecem iguais, evitando avançar o horário de salvamento sem mudança.
+- 🧹 O indicador de salvamento ignora gravações técnicas do cache e do backup automático.
+- ♻️ Atualizados a versão do sistema e o cache offline para v12.29.
+
 ## v12.28 — 20/12/2026
 - 🔄 **Atualização sem piscar:** KPIs preservam os últimos valores válidos durante leituras periódicas; os novos dados só substituem os anteriores quando a leitura termina.
 - ⏳ **Carregamento:** indicador e esqueleto aparecem apenas na primeira leitura sem dados; atualizações silenciosas não exibem o banner de leitura.
