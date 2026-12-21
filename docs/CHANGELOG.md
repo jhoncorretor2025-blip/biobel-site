@@ -1,7 +1,7 @@
 ## v12.32 — 20/12/2026
 - 📸 **Fotos compartilhadas da equipe:** os avatares de Destaques, ranking e Minhas Vendas agora abrem um editor simples ao clicar, sem redirecionar para a Gerência.
 - ✂️ **Editor de imagem:** seleção de arquivo, recorte quadrado, zoom, reposicionamento, salvar e remover foto.
-- ☁️ **Sincronização:** leitura do índice público via Google Apps Script (`GET ?acao=listar`) e envio de alterações por `POST` com `Content-Type: text/plain`, evitando preflight; confirmação após nova leitura da ponte.
+- ☁️ **Sincronização:** leitura do índice público via Google Apps Script (`GET ?acao=listar`, resposta `success: true`) e envio por `POST` com `{nome, acao, base64, mimeType}` e `Content-Type: text/plain`, evitando preflight; confirmação após nova leitura da ponte.
 - 💾 **Cache local:** mantém as fotos já conhecidas durante a abertura e atualiza os avatares quando a ponte responde, sem polling nem re-render periódico.
 - 🔒 **Preservação:** sem mudanças em login, topo, layout dos Destaques, gráficos, fórmulas, dados da planilha ou tela da Gerência. O login compartilhado continua sendo a única barreira de acesso às ações de foto.
 - ♻️ Shell, páginas principais e cache do Service Worker alinhados à v12.32.
