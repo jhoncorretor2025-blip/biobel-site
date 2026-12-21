@@ -337,7 +337,8 @@ let _timeoutIndicadorSalvo = null;
 const _setItemOriginalBiobel = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(chave, valor){
  _setItemOriginalBiobel(chave, valor);
- if(String(chave).startsWith('biobel_')){
+ const chaveSistema = new Set(['biobel_ultima_leitura_planilha_v1','biobel_snapshot_automatico','biobel_ultimo_backup_automatico','biobel_clima_auto_marca']);
+ if(String(chave).startsWith('biobel_') && !chaveSistema.has(String(chave))){
   const el = document.getElementById('indicadorUltimoSalvamento');
   if(el){
    const agora = obterAgoraBrasilia();
@@ -13618,9 +13619,8 @@ function fetchBiobelComTimeout(url,options={},timeoutMs=10000){
 async function loadGoogleSheet(opcoes={}){
  const silencioso=opcoes?.silencioso===true;
  if(carregandoPlanilha){
-  if(Date.now()-carregandoPlanilhaDesde<45000){if(!silencioso)mostrarToast('⏳ A planilha ainda está sendo lida. Aguarde alguns segundos ou tente novamente depois.');return false;}
-  console.warn('Biobel: trava de leitura antiga liberada após 45 segundos.');
-  geracaoLeituraPlanilha++;carregandoPlanilha=false;carregandoPlanilhaDesde=0;
+  if(!silencioso)mostrarToast('⏳ Já existe uma leitura da planilha em andamento. Aguarde o resultado.');
+  return false; // Nunca invalida nem duplica uma leitura ainda ativa.
  }
  const temDadosAnteriores=Array.isArray(daysData)&&daysData.length>0;
  const idLeitura=++geracaoLeituraPlanilha;carregandoPlanilha=true;carregandoPlanilhaDesde=Date.now();
@@ -13632,13 +13632,13 @@ async function loadGoogleSheet(opcoes={}){
   try{setGoogleStatus('tempo esgotado ao ler a planilha.',false,'error');}catch(e){console.warn(e);}
   atualizarAvisoErroPlanilha('Não consegui ler a planilha. Clique em “Tentar novamente”.');
   try{mostrarToast('🔴 A leitura demorou demais e foi interrompida. Você já pode tentar novamente.');}catch(e){console.warn(e);}
- },45000);
+ },35000);
  try{
   if(!temDadosAnteriores)setPlanilhaLoading(true,'Lendo os dados da planilha...');
   if(window.biobelModulesReady&&typeof window.biobelModulesReady.then==='function')await Promise.race([window.biobelModulesReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo esgotado ao carregar os módulos do Biobel.')),12000))]);
   if(idLeitura!==geracaoLeituraPlanilha)return;
   const url=getGoogleUrl(),id=extractSpreadsheetId(url);if(!id)throw new Error('O link da planilha está inválido. Confira a configuração.');
-  if(!temDadosAnteriores||!silencioso)setGoogleStatus('atualizando a planilha...',false,'connecting');setRefreshButtonsLoading(true);
+  if(!temDadosAnteriores)setGoogleStatus('lendo a planilha...',false,'connecting');setRefreshButtonsLoading(true);
   const proxyUrl=getAppsScriptProxyUrl();
   if(proxyUrl){
    try{
@@ -13719,10 +13719,11 @@ function startGoogleAutoRefresh(){
  if(window.__biobelAutoRefreshConfigurado)return;
  window.__biobelAutoRefreshConfigurado=true;
  if(googleTimer) clearInterval(googleTimer);
- const page=document.body?.dataset?.biobelPage||'dashboard';
- const intervalo=(page==='dashboard'||page==='caixa')?60000:180000;
- googleTimer=setInterval(()=>{if(document.visibilityState==='visible')loadGoogleSheet({silencioso:true});},intervalo);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadGoogleSheet({silencioso:true});});
+ // Uma atualização inicial é feita na abertura. Depois, a conferência é espaçada
+ // para 10 minutos e nunca inicia outra leitura enquanto houver uma em andamento.
+ googleTimer=setInterval(()=>{
+  if(document.visibilityState==='visible' && !carregandoPlanilha) loadGoogleSheet({silencioso:true});
+ },10*60*1000);
 }
 (function initGoogleConfig(){
  const pagina=document.body?.dataset?.biobelPage||'dashboard';
