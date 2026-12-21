@@ -104,8 +104,9 @@
   document.body.appendChild(overlay);
   var canvas=$('biobelFotoEditorCanvas'),ctx=canvas.getContext('2d'),input=$('biobelFotoEditorArquivo'),zoom=$('biobelFotoEditorZoom'),save=$('biobelFotoEditorSalvar'),remove=$('biobelFotoEditorRemover'),help=$('biobelFotoEditorAjuda');
   var img=null,scale=1,dx=0,dy=0,drag=null,originalUrl='';
+  function onKey(e){if(e.key==='Escape'&&editorAberto)fechar()}
   remove.style.display=foto(nome)?'inline-flex':'none';
-  function fechar(){if(originalUrl)URL.revokeObjectURL(originalUrl);overlay.remove();editorAberto=false}
+  function fechar(){document.removeEventListener('keydown',onKey);if(originalUrl)URL.revokeObjectURL(originalUrl);overlay.remove();editorAberto=false}
   function desenhar(){
    ctx.clearRect(0,0,320,320);ctx.fillStyle='#17283d';ctx.fillRect(0,0,320,320);
    if(!img){ctx.fillStyle='#9aacc2';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('Escolha uma imagem',160,165);return}
@@ -126,7 +127,7 @@
   canvas.addEventListener('pointerup',function(){drag=null});canvas.addEventListener('pointercancel',function(){drag=null});
   $('biobelFotoEditorCancelar').addEventListener('click',fechar);
   overlay.addEventListener('click',function(e){if(e.target===overlay)fechar()});
-  document.addEventListener('keydown',function escKey(e){if(e.key==='Escape'&&editorAberto){document.removeEventListener('keydown',escKey);fechar()}});
+  document.addEventListener('keydown',onKey);
   save.addEventListener('click',async function(){
    if(!img)return;save.disabled=true;remove.disabled=true;help.textContent='Enviando foto para a Biobel…';
    try{
