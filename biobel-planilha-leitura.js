@@ -310,10 +310,18 @@ function restaurarUltimaLeituraPlanilha(spreadsheetId){
    try{ render(); }catch(e){ console.warn('Leitura salva restaurada, mas o desenho falhou:',e); }
    window.dispatchEvent(new CustomEvent('biobel:data-updated'));
    const badge=document.getElementById('connBadge');
-   if(badge && !(badge.className||'').includes('conn-ok')){
-    badge.className='conn-badge';
-    badge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · aguardando confirmação online';
-    badge.title='Leitura local restaurada. A conferência online está em andamento; o status será atualizado quando terminar.';
+   if(badge && !(badge.className||'').includes('conn-ok') && !(badge.className||'').includes('conn-error')){
+    badge.className='conn-badge conn-local-pending';
+    badge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · verificando online…';
+    badge.title='Dados locais restaurados; aguardando o resultado da leitura online.';
+    const pendingBadge=badge;
+    setTimeout(()=>{
+     if(pendingBadge.isConnected && pendingBadge.classList.contains('conn-local-pending')){
+      pendingBadge.className='conn-badge conn-error';
+      pendingBadge.textContent='📦 Dados locais '+(mesmoDia?'das ':'de ')+dt+' · sem confirmação online';
+      pendingBadge.title='A leitura online não confirmou os dados. Os dados locais continuam disponíveis; use Atualizar para tentar novamente.';
+     }
+    },40000);
    }
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',desenhar,{once:true}); else desenhar();
