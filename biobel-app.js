@@ -7338,7 +7338,7 @@ function verificarBackupAutomatico(){
   const snapshot = {};
   for(let i=0; i<localStorage.length; i++){
    const chave = localStorage.key(i);
-   if(chave && chave.startsWith('biobel_') && chave!=='biobel_snapshot_automatico' && chave!=='biobel_ultimo_backup_automatico' && chave!=='biobel_ultima_leitura_planilha_v1'){
+   if(chave && chave.startsWith('biobel_') && !/^(biobel_(snapshot_automatico|ultimo_backup_automatico|ultima_leitura_planilha_v1|auditoria_v1|lixeira_v1|log_alteracoes|sales_goal_planilha_v1|clima_auto_marca))$/.test(chave)){
     snapshot[chave] = localStorage.getItem(chave);
    }
   }
