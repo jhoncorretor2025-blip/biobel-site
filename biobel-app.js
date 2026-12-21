@@ -12842,38 +12842,34 @@ const BIOBEL_PLANILHAS_OFICIAIS = [
 window.BIOBEL_PLANILHAS_OFICIAIS = BIOBEL_PLANILHAS_OFICIAIS;
 let googleTimer=null;
 function updateConnBadge(state){
- // state: 'ok' | 'error' | 'connecting'
- const el = document.getElementById('connBadge');
- const faixa = document.getElementById('faixaErroConexao');
- if(state==='ok'){
-  localStorage.setItem('biobel_ultima_sincronizacao_ok', new Date().toISOString());
- }
- if(state==='error'){ registrarErroConexao(); renderDiasSemErroConexao(); }
+  const el=document.getElementById('connBadge');
+  const faixa=document.getElementById('faixaErroConexao');
+  if(state==='ok'){
+   localStorage.setItem('biobel_ultima_sincronizacao_ok', new Date().toISOString());
+  }
+  if(state==='error'){ registrarErroConexao(); renderDiasSemErroConexao(); }
   if(faixa) faixa.style.display = state==='error' ? 'block' : 'none';
- if(!el) return;
-
- // O indicador de "Erro de conexão" também foi desativado — em vez de alarmar, mostra a
- // última vez que sincronizou com sucesso, ou fica quieto se nunca sincronizou ainda.
- if(state==='error'){
-  const ultima = localStorage.getItem('biobel_ultima_sincronizacao_ok');
+  if(!el) return;
+  const versao='<strong style="font-size:13px;font-weight:900;color:#fff;">Biobel '+(window.BIOBEL_VERSION||'v12.31')+'</strong>';
+  if(state==='error'){
+   const ultima = localStorage.getItem('biobel_ultima_sincronizacao_ok');
+   el.style.display = '';
+   el.className = 'conn-badge conn-error';
+   const duErro=ultima?new Date(ultima):null;
+   const quandoErro=duErro?((duErro.toDateString()===new Date().toDateString()?'':duErro.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ')+duErro.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})):null;
+   const detalhe=window.__biobelSnapshotDe?'🔴 Sem conexão · dados de '+window.__biobelSnapshotDe:(quandoErro?'🔴 Falha agora · última atualização '+quandoErro:'🔴 Falha ao atualizar');
+   el.innerHTML=versao+'<small style="font-size:10px;font-weight:600;opacity:.82;margin-left:7px;">· '+detalhe+'</small>';
+   atualizarAvisoErroPlanilha('Não consegui atualizar a planilha. Confira a conexão e tente novamente.');
+   return;
+  }
   el.style.display = '';
-  el.className = 'conn-badge conn-error';
-  // Diz DE QUANDO são os números que estão na tela (e inclui o DIA quando não é hoje: "dados de 05/10 18:30").
-  const duErro=ultima?new Date(ultima):null;
-  const quandoErro=duErro?((duErro.toDateString()===new Date().toDateString()?'':duErro.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ')+duErro.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})):null;
-  el.textContent = window.__biobelSnapshotDe ? '🔴 Sem conexão · dados de '+window.__biobelSnapshotDe : (quandoErro ? '🔴 Falha agora · última atualização '+quandoErro : '🔴 Falha ao atualizar');
-  atualizarAvisoErroPlanilha('Não consegui atualizar a planilha. Confira a conexão e tente novamente.');
-  return;
- }
-
- el.style.display = '';
- el.className = 'conn-badge conn-'+state;
- if(state==='ok'){
-  const agora = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  el.textContent = '🟢 Atualizado às '+agora;
- } else {
-  el.textContent = '🟡 Conectando...';
- }
+  el.className = 'conn-badge conn-'+state;
+  if(state==='ok'){
+   const agora = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+   el.innerHTML=versao+'<small style="font-size:10px;font-weight:600;opacity:.82;margin-left:7px;">· 🟢 atualizado às '+agora+'</small>';
+  } else {
+   el.innerHTML=versao+'<small style="font-size:10px;font-weight:600;opacity:.82;margin-left:7px;">· 🟡 conectando...</small>';
+  }
 }
 function renderDiasSemErroConexao(){
  const el = document.getElementById('diasSemErroConexao');
@@ -14701,7 +14697,7 @@ let promptDeInstalacaoGuardado=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptDeInstalacaoGuardado=e;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='inline-block';});
 function instalarAppBiobel(){if(!promptDeInstalacaoGuardado)return;promptDeInstalacaoGuardado.prompt();promptDeInstalacaoGuardado.userChoice.then(function(){promptDeInstalacaoGuardado=null;const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';});}
 window.addEventListener('appinstalled',function(){const b=document.getElementById('btnInstalarApp');if(b)b.style.display='none';try{mostrarToast('✅ Biobel instalado!');}catch(e){}});
-if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.30',{updateViaCache:'none'});const ativarPendente=()=>{if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});};const observarInstalacao=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)ativarPendente();});};reg.addEventListener('updatefound',observarInstalacao);observarInstalacao();await reg.update();ativarPendente();navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error('Biobel Service Worker:',e);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async function(){try{const reg=await navigator.serviceWorker.register('service-worker.js?v=12.31',{updateViaCache:'none'});const ativarPendente=()=>{if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});};const observarInstalacao=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)ativarPendente();});};reg.addEventListener('updatefound',observarInstalacao);observarInstalacao();await reg.update();ativarPendente();navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__biobelSwReloaded){window.__biobelSwReloaded=true;window.location.reload();}});}catch(e){console.error('Biobel Service Worker:',e);}});}
 window.addEventListener('load',function(){
  Promise.resolve(window.biobelChartsReady).then(()=>initPaginaAtiva());
 },{once:true});
