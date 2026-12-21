@@ -7315,6 +7315,20 @@ function incluirDadosCriticosNoBackup(backup){
  });
  return backup;
 }
+function limparCacheDuplicadoDoBackupAutomatico(){
+ try{
+  const raw=localStorage.getItem('biobel_snapshot_automatico');
+  if(!raw)return false;
+  const backup=JSON.parse(raw);
+  if(!backup?.dados || !Object.prototype.hasOwnProperty.call(backup.dados,'biobel_ultima_leitura_planilha_v1'))return false;
+  // A leitura da planilha é cache regenerável e já tem sua própria chave. Não precisa
+  // ocupar espaço uma segunda vez dentro do backup automático.
+  delete backup.dados.biobel_ultima_leitura_planilha_v1;
+  localStorage.setItem('biobel_snapshot_automatico',JSON.stringify(backup));
+  return true;
+ }catch(e){console.warn('Não foi possível compactar o backup automático:',e);return false;}
+}
+limparCacheDuplicadoDoBackupAutomatico();
 function verificarBackupAutomatico(){
  const ultimoBackupAuto = localStorage.getItem('biobel_ultimo_backup_automatico');
  const agora = Date.now();
@@ -7324,7 +7338,7 @@ function verificarBackupAutomatico(){
   const snapshot = {};
   for(let i=0; i<localStorage.length; i++){
    const chave = localStorage.key(i);
-   if(chave && chave.startsWith('biobel_') && chave!=='biobel_snapshot_automatico' && chave!=='biobel_ultimo_backup_automatico'){
+   if(chave && chave.startsWith('biobel_') && chave!=='biobel_snapshot_automatico' && chave!=='biobel_ultimo_backup_automatico' && chave!=='biobel_ultima_leitura_planilha_v1'){
     snapshot[chave] = localStorage.getItem(chave);
    }
   }
