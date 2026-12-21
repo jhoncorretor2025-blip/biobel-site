@@ -7320,10 +7320,15 @@ function limparCacheDuplicadoDoBackupAutomatico(){
   const raw=localStorage.getItem('biobel_snapshot_automatico');
   if(!raw)return false;
   const backup=JSON.parse(raw);
-  if(!backup?.dados || !Object.prototype.hasOwnProperty.call(backup.dados,'biobel_ultima_leitura_planilha_v1'))return false;
-  // A leitura da planilha é cache regenerável e já tem sua própria chave. Não precisa
-  // ocupar espaço uma segunda vez dentro do backup automático.
-  delete backup.dados.biobel_ultima_leitura_planilha_v1;
+  if(!backup?.dados || typeof backup.dados!=='object')return false;
+  const excluidas=/^(biobel_(auditoria_v1|lixeira_v1|log_alteracoes|ultima_leitura_planilha_v1|snapshot_automatico|ultimo_backup_automatico|sales_goal_planilha_v1|clima_auto_marca))$/;
+  let alterado=false;
+  // Limpa também os snapshots antigos que já carregaram auditoria/lixeira para dentro deles.
+  // Os registros originais de auditoria e lixeira permanecem intactos nas suas próprias chaves.
+  Object.keys(backup.dados).forEach(chave=>{
+   if(excluidas.test(chave)){delete backup.dados[chave];alterado=true;}
+  });
+  if(!alterado)return false;
   localStorage.setItem('biobel_snapshot_automatico',JSON.stringify(backup));
   return true;
  }catch(e){console.warn('Não foi possível compactar o backup automático:',e);return false;}
