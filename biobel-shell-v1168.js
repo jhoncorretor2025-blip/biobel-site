@@ -188,5 +188,5 @@ function avisarFalhaCarregamento(){
 }
 window.addEventListener("load",()=>setTimeout(avisarFalhaCarregamento,6000));
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",montar,{once:true});else montar();
-(function(){const s=document.createElement('script');s.src=(document.body?.dataset?.biobelRoot||'./')+'biobel-governanca.js?v=12.30';s.async=true;s.onerror=()=>console.warn('[Biobel] Governança indisponível; núcleo legado preservado.');document.head.appendChild(s);})();
+(function(){const s=document.createElement('script');s.src=(document.body?.dataset?.biobelRoot||'./')+'biobel-governanca.js?v=12.32';s.async=true;s.onerror=()=>console.warn('[Biobel] Governança indisponível; núcleo legado preservado.');document.head.appendChild(s);})();
 })();
