@@ -32,7 +32,15 @@ function normalizarNumeroMetaPlanilha(valor){
 function registrarMetaLojaPlanilha(valor, aba){
  const n=normalizarNumeroMetaPlanilha(valor);
  if(!(n>0)) return false;
- const meta={valor:n,celula:'N2',aba:String(aba||''),atualizadoEm:new Date().toISOString()};
+ const nomeAba=String(aba||'');
+ let anterior=null;
+ try{anterior=JSON.parse(localStorage.getItem(BIOBEL_META_LOJA_PLANILHA_KEY)||'null');}catch(e){}
+ // A leitura recorrente da mesma N2 não é uma alteração de dado: preserva o horário original.
+ if(anterior && Number(anterior.valor)===n && String(anterior.aba||'')===nomeAba){
+  try{window.__biobelMetaLojaPlanilha=anterior;}catch(e){}
+  return true;
+ }
+ const meta={valor:n,celula:'N2',aba:nomeAba,atualizadoEm:new Date().toISOString()};
  try{ window.__biobelMetaLojaPlanilha=meta; }catch(e){}
  try{ localStorage.setItem(BIOBEL_META_LOJA_PLANILHA_KEY,JSON.stringify(meta)); }catch(e){}
  return true;
@@ -180,9 +188,7 @@ function parseGoogleVisualizationJson(texto){
 }
 async function lerAbaGoogleVisualizationDireta(spreadsheetId,sheetName){
  const url='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(spreadsheetId)+'/gviz/tq?tqx=out:json&sheet='+encodeURIComponent(sheetName)+'&_biobel_cache_bust='+Date.now();
- const resp=await fetchBiobelComTimeout(url,{cache:'no-store'},10000);
- if(!resp.ok) throw new Error('Google Visualization HTTP '+resp.status);
- const texto=await resp.text();
+ const texto=await fetchBiobelBodyComTimeout(url,{cache:'no-store'},10000,'text');
  const rows=parseGoogleVisualizationJson(texto);
  if(!rows.length) throw new Error('A aba '+sheetName+' está vazia ou não pode ser lida.');
  return rows;
@@ -215,16 +221,26 @@ async function carregarPlanilhaViaGoogleVisualizationDireta(spreadsheetId){
  });
 }
 
-function fetchBiobelComTimeout(url, options={}, timeoutMs=12000){
+function fetchBiobelBodyComTimeout(url, options={}, timeoutMs=12000, bodyType='json'){
  const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),timeoutMs);
- return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
+ let timer;
+ const timeout=new Promise((_,reject)=>{
+  timer=setTimeout(()=>{
+   controller.abort();
+   reject(new Error('Tempo esgotado ao receber o conteúdo da planilha.'));
+  },timeoutMs);
+ });
+ const request=(async()=>{
+  const response=await fetch(url,{...options,signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  if(typeof response[bodyType]!=='function')throw new Error('Tipo de resposta indisponível: '+bodyType);
+  return await response[bodyType]();
+ })();
+ return Promise.race([request,timeout]).finally(()=>clearTimeout(timer));
 }
 async function lerPlanilhaDiretaXlsx(spreadsheetId){
  const exportUrl='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(spreadsheetId)+'/export?format=xlsx&_biobel_cache_bust='+Date.now();
- const response=await fetchBiobelComTimeout(exportUrl,{cache:'no-store'},15000);
- if(!response.ok) throw new Error('Google XLSX HTTP '+response.status);
- const buf=await response.arrayBuffer();
+ const buf=await fetchBiobelBodyComTimeout(exportUrl,{cache:'no-store'},15000,'arrayBuffer');
  if(window.biobelEnsureXLSX) await window.biobelEnsureXLSX();
  if(typeof XLSX==='undefined') throw new Error('Biblioteca XLSX indisponível para leitura da planilha.');
  const wb=XLSX.read(buf,{type:'array'});
@@ -245,9 +261,7 @@ async function lerPlanilhaDiretaXlsx(spreadsheetId){
 }
 async function lerPlanilhaViaAppsScript(spreadsheetId,proxyUrl,timeoutMs=12000){
  const chamadaUrl=proxyUrl+(proxyUrl.includes('?')?'&':'?')+'id='+encodeURIComponent(spreadsheetId)+'&_t='+Date.now();
- const resp=await fetchBiobelComTimeout(chamadaUrl,{cache:'no-store'},timeoutMs);
- if(!resp.ok) throw new Error('Apps Script HTTP '+resp.status);
- const data=await resp.json();
+ const data=await fetchBiobelBodyComTimeout(chamadaUrl,{cache:'no-store'},timeoutMs,'json');
  if(data.error) throw new Error(String(data.error));
  // A ponte retorna todas as abas e seus valores. N2 precisa ser lida ANTES
  // de filtrar somente as abas diárias DD.MM.
