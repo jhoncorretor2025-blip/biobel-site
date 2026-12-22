@@ -1,3 +1,9 @@
+## v12.34
+- Corrigida a leitura das fotos da equipe: links de visualização do Google Drive são convertidos em URLs diretas candidatas e cada opção é testada antes de aparecer no painel.
+- O editor carrega a foto atual para pré-visualização; o salvamento só confirma após a ponte retornar uma imagem que realmente abre.
+- A remoção agora pede confirmação dentro do editor, sem diálogo externo.
+- Atualizados versão global, cache do Service Worker e referências das páginas para v12.34.
+
 ## v12.33
 - Corrigido fallback de versão no indicador principal: todos os estados usam a versão global do shell, sem fallback antigo v12.31.
 - Corrigido clique nos avatares: captura no `window` antes dos listeners do `document`; o editor permanece montado se um renderer remover o modal.
