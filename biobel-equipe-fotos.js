@@ -1,9 +1,9 @@
-/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.33 */
+/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.34 */
 (function(){
  'use strict';
  var ENDPOINT='https://script.google.com/macros/s/AKfycbyfn-NxjsGU4Pnbf_ksKiPu2bEfwggLa-KHbzb4Po-EN0CI9U8SJl0CbQxxfa5oQGq-/exec';
  var CACHE_KEY='biobel_equipe_fotos_bridge_cache_v1';
- var REV='12.33';
+ var REV='12.34';
  var fotos={},pending=null,ready=false,editorAberto=false,syncRevision=Date.now();
  var $=function(id){return document.getElementById(id)};
  var norm=function(s){return String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')};
@@ -22,6 +22,36 @@
    });
   }
   return map;
+ }
+ function candidatosImagemDrive(url){
+  url=String(url||'').trim();if(!url)return [];
+  var id='',m=url.match(/drive\\.google\\.com\\/file\\/d\\/([^/?#]+)/i);
+  if(m)id=m[1];
+  if(!id){m=url.match(/[?&]id=([^&#]+)/i);if(m&&/drive\\.google\\.com/i.test(url))id=decodeURIComponent(m[1])}
+  if(!id){m=url.match(/drive\\.google\\.com\\/uc\\?(?:[^#]*&)?id=([^&#]+)/i);if(m)id=decodeURIComponent(m[1])}
+  var list=[];
+  if(id)list.push('https://drive.google.com/uc?export=view&id='+encodeURIComponent(id),'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200','https://lh3.googleusercontent.com/d/'+encodeURIComponent(id));
+  list.push(url);
+  return list.filter(function(v,i,a){return /^https?:\\/\\//i.test(v)&&a.indexOf(v)===i});
+ }
+ function imagemAbre(url){
+  return new Promise(function(resolve){
+   var lista=candidatosImagemDrive(url),i=0,finalizado=false;
+   function proxima(){
+    if(finalizado)return;
+    if(i>=lista.length){finalizado=true;resolve('');return}
+    var tentativa=lista[i++],img=new Image(),timer=setTimeout(function(){img.onload=img.onerror=null;proxima()},8000);
+    img.onload=function(){if(finalizado)return;clearTimeout(timer);finalizado=true;resolve(tentativa)};
+    img.onerror=function(){clearTimeout(timer);proxima()};
+    img.src=tentativa;
+   }
+   proxima();
+  });
+ }
+ async function resolverFotos(obj){
+  var originais=normalizarFotos(obj),validas={};
+  await Promise.all(Object.keys(originais).map(async function(k){var url=await imagemAbre(originais[k]);if(url)validas[k]=url}));
+  return validas;
  }
  function lerCache(){
   try{
@@ -71,7 +101,7 @@
    .then(function(r){if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);return r.json()})
    .then(function(data){
     if(!data||!(data.success===true||data.ok===true)||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
-    fotos=normalizarFotos(data.fotos);syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
+    fotos=await resolverFotos(data.fotos);syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
     window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready',{detail:{fotos:Object.assign({},fotos)}}));
     return fotos;
    })
@@ -114,6 +144,14 @@
    dx=Math.min(0,Math.max(320-w,dx));dy=Math.min(0,Math.max(320-h,dy));
    ctx.save();ctx.beginPath();ctx.rect(0,0,320,320);ctx.clip();ctx.drawImage(img,dx,dy,w,h);ctx.restore();
   }
+  var fotoAtual=foto(nome);
+  if(fotoAtual){
+   help.textContent='Carregando a foto atual…';
+   var atualImg=new Image();
+   atualImg.onload=function(){img=atualImg;scale=1;zoom.value='1';var base=Math.max(320/img.width,320/img.height);dx=(320-img.width*base)/2;dy=(320-img.height*base)/2;save.disabled=false;help.textContent='Foto atual carregada. Você pode ajustar ou escolher outra imagem.';desenhar()};
+   atualImg.onerror=function(){help.textContent='A foto atual não abriu. Escolha uma nova imagem para substituir.'};
+   atualImg.src=bust(fotoAtual);
+  }
   input.addEventListener('change',function(){
    var file=input.files&&input.files[0];if(!file)return;
    if(!/^image\//.test(file.type)||file.size>15*1024*1024){help.textContent='Escolha uma imagem válida de até 15 MB.';input.value='';return}
@@ -138,16 +176,22 @@
     fechar();toast('✅ Foto de '+nome+' atualizada para todos!');
    }catch(e){console.warn('[Biobel] Falha ao salvar foto:',e);help.textContent='Não foi possível confirmar o salvamento. Verifique a conexão e tente novamente.';save.disabled=false;remove.disabled=false;toast('Não consegui confirmar o envio da foto.',true)}
   });
-  remove.addEventListener('click',async function(){
+  remove.addEventListener('click',function(){
    if(!foto(nome))return;
-   if(!window.confirm('Remover a foto de '+nome+' para toda a equipe?'))return;
-   save.disabled=true;remove.disabled=true;help.textContent='Removendo foto…';
-   try{
-    await enviar({acao:'remover',nome:nome});
-    var atual=await confirmarFoto(nome,false);
-    if(atual[norm(nome)])throw Error('A ponte ainda está retornando a foto anterior.');
-    fechar();toast('🗑️ Foto de '+nome+' removida para todos.');
-   }catch(e){console.warn('[Biobel] Falha ao remover foto:',e);help.textContent='Não foi possível confirmar a remoção. Tente novamente.';save.disabled=false;remove.disabled=false;toast('Não consegui confirmar a remoção.',true)}
+   var old=$('biobelFotoEditorConfirmarRemocao');if(old){old.remove();remove.textContent='Remover foto';return}
+   var box=document.createElement('div');box.id='biobelFotoEditorConfirmarRemocao';box.style.cssText='margin-top:12px;padding:12px;border:1px solid #9f3434;border-radius:10px;background:rgba(127,29,29,.18);';
+   box.innerHTML='<p style="margin:0 0 10px;color:inherit">Tem certeza que deseja remover a foto de '+esc(nome)+' para toda a equipe?</p><div class="actions" style="margin:0"><button type="button" class="secondary" id="biobelFotoEditorCancelarRemocao">Manter foto</button><button type="button" class="danger" id="biobelFotoEditorConfirmarRemocaoBtn">Sim, remover</button></div>';
+   remove.insertAdjacentElement('beforebegin',box);remove.textContent='Fechar confirmação';
+   $('biobelFotoEditorCancelarRemocao').addEventListener('click',function(){box.remove();remove.textContent='Remover foto'});
+   $('biobelFotoEditorConfirmarRemocaoBtn').addEventListener('click',async function(){
+    save.disabled=true;remove.disabled=true;$('biobelFotoEditorConfirmarRemocaoBtn').disabled=true;help.textContent='Removendo foto…';
+    try{
+     await enviar({acao:'remover',nome:nome});
+     var atual=await confirmarFoto(nome,false);
+     if(atual[norm(nome)])throw Error('A ponte ainda está retornando a foto anterior.');
+     fechar();toast('🗑️ Foto de '+nome+' removida para todos.');
+    }catch(e){console.warn('[Biobel] Falha ao remover foto:',e);help.textContent='Não foi possível confirmar a remoção. Tente novamente.';save.disabled=false;remove.disabled=false;$('biobelFotoEditorConfirmarRemocaoBtn').disabled=false;toast('Não consegui confirmar a remoção.',true)}
+   });
   });
   desenhar();
  }
@@ -162,7 +206,7 @@
   if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);
   var data=await r.json();
   if(!data||!(data.success===true||data.ok===true)||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
-  return normalizarFotos(data.fotos);
+  return await resolverFotos(data.fotos);
  }
  async function confirmarFoto(nome,deveExistir){
   var ultima={};
