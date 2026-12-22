@@ -25,14 +25,14 @@
  }
  function candidatosImagemDrive(url){
   url=String(url||'').trim();if(!url)return [];
-  var id='',m=url.match(/drive\\.google\\.com\\/file\\/d\\/([^/?#]+)/i);
+  var id='',m=url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
   if(m)id=m[1];
-  if(!id){m=url.match(/[?&]id=([^&#]+)/i);if(m&&/drive\\.google\\.com/i.test(url))id=decodeURIComponent(m[1])}
-  if(!id){m=url.match(/drive\\.google\\.com\\/uc\\?(?:[^#]*&)?id=([^&#]+)/i);if(m)id=decodeURIComponent(m[1])}
+  if(!id){m=url.match(/[?&]id=([^&#]+)/i);if(m&&/drive\.google\.com/i.test(url))id=decodeURIComponent(m[1])}
+  if(!id){m=url.match(/drive\.google\.com\/uc\?(?:[^#]*&)?id=([^&#]+)/i);if(m)id=decodeURIComponent(m[1])}
   var list=[];
   if(id)list.push('https://drive.google.com/uc?export=view&id='+encodeURIComponent(id),'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200','https://lh3.googleusercontent.com/d/'+encodeURIComponent(id));
   list.push(url);
-  return list.filter(function(v,i,a){return /^https?:\\/\\//i.test(v)&&a.indexOf(v)===i});
+  return list.filter(function(v,i,a){return /^https?:\/\//i.test(v)&&a.indexOf(v)===i});
  }
  function imagemAbre(url){
   return new Promise(function(resolve){
