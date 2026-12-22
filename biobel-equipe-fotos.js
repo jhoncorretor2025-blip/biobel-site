@@ -99,7 +99,7 @@
   if(pending&&!force)return pending;
   pending=fetch(ENDPOINT+'?acao=listar&_='+Date.now(),{method:'GET',mode:'cors',cache:'no-store',credentials:'omit'})
    .then(function(r){if(!r.ok)throw Error('A ponte respondeu HTTP '+r.status);return r.json()})
-   .then(function(data){
+   .then(async function(data){
     if(!data||!(data.success===true||data.ok===true)||!data.fotos||typeof data.fotos!=='object')throw Error('Resposta inesperada da ponte de fotos.');
     fotos=await resolverFotos(data.fotos);syncRevision=Date.now();ready=true;salvarCache();atualizarAvatares();
     window.dispatchEvent(new CustomEvent('biobel:fotos-equipe-ready',{detail:{fotos:Object.assign({},fotos)}}));
