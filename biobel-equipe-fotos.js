@@ -228,7 +228,7 @@
  function registroFoto(raw,nome){
   if(!raw||typeof raw!=='object')return null;
   var chave=Object.keys(raw).find(function(k){return norm(k)===norm(nome)});
-  return chave===undefined?null:raw[chave];
+  return chave===undefined?undefined:raw[chave];
  }
  async function aplicarFotosDaPonte(raw){
   var proximo=Object.assign({},fotos);
