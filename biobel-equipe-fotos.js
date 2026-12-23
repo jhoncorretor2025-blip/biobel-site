@@ -205,7 +205,7 @@
      save.disabled=false;remove.disabled=false;$('biobelFotoEditorConfirmarRemocaoBtn').disabled=false;
      toast('Não consegui confirmar a remoção: '+ultimoErroSalvamento,true);
     }
-   }););
+   });
   });
   desenhar();
  }
