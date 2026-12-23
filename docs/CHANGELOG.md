@@ -1,3 +1,9 @@
+## v12.35
+- Corrigida a confirmação do salvamento/remoção de fotos pelo JSON cru da ponte, comparando `arquivoId` e `atualizadoEm` sem depender do carregamento da imagem.
+- Polling de confirmação a cada 2 segundos por até 60 segundos, com status no editor e erros específicos.
+- Cache local preservado quando a ponte falha ou a imagem não carrega; incluído `BiobelEquipeFotos.diagnostico()`.
+- Atualizados selo do cabeçalho, barra superior, referências dos scripts e cache do Service Worker para v12.35.
+
 ## v12.34
 - Corrigida a leitura das fotos da equipe: links de visualização do Google Drive são convertidos em URLs diretas candidatas e cada opção é testada antes de aparecer no painel.
 - O editor carrega a foto atual para pré-visualização; o salvamento só confirma após a ponte retornar uma imagem que realmente abre.
