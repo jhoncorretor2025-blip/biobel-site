@@ -12850,7 +12850,7 @@ function updateConnBadge(state){
   if(state==='error'){ registrarErroConexao(); renderDiasSemErroConexao(); }
   if(faixa) faixa.style.display = state==='error' ? 'block' : 'none';
   if(!el) return;
-  const versao='<strong style="font-size:13px;font-weight:900;color:#fff;">Biobel '+(window.BIOBEL_VERSION||'v12.35')+'</strong>';
+  const versao='<strong style="font-size:13px;font-weight:900;color:#fff;">Biobel '+(window.BIOBEL_VERSION||'v12.36')+'</strong>';
   if(state==='error'){
    const ultima = localStorage.getItem('biobel_ultima_sincronizacao_ok');
    el.style.display = '';
