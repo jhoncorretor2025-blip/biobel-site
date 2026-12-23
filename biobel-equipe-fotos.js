@@ -1,9 +1,9 @@
-/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.35 */
+/* Biobel — fotos compartilhadas da equipe via Google Apps Script v12.36 */
 (function(){
  'use strict';
  var ENDPOINT='https://script.google.com/macros/s/AKfycbyfn-NxjsGU4Pnbf_ksKiPu2bEfwggLa-KHbzb4Po-EN0CI9U8SJl0CbQxxfa5oQGq-/exec';
  var CACHE_KEY='biobel_equipe_fotos_bridge_cache_v1';
- var REV='12.35';
+ var REV='12.36';
  var fotos={},pending=null,ready=false,editorAberto=false,syncRevision=Date.now(),ultimaListaCrua=null,ultimoErroSalvamento=null;
  var $=function(id){return document.getElementById(id)};
  var norm=function(s){return String(s||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')};
@@ -119,16 +119,17 @@
  function adicionarEstilos(){
   if($('biobelFotoEditorStyles'))return;
   var s=document.createElement('style');s.id='biobelFotoEditorStyles';
-  s.textContent='.biobel-foto-editor-backdrop{position:fixed;inset:0;z-index:12000;background:rgba(2,8,18,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}.biobel-foto-editor{width:min(100%,430px);max-height:94vh;overflow:auto;background:#0d1b2e;color:#dce5f2;border:1px solid #29405b;border-radius:18px;padding:17px;box-shadow:0 24px 80px rgba(0,0,0,.5);font:14px system-ui}.biobel-foto-editor h2{font-size:18px;margin:0 0 5px}.biobel-foto-editor p{font-size:12px;color:#9aacc2;line-height:1.5;margin:0 0 12px}.biobel-foto-editor canvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:1;margin:12px auto;border-radius:50%;background:#17283d;touch-action:none}.biobel-foto-editor button,.biobel-foto-editor label{font:800 12px system-ui;border:0;border-radius:9px;padding:10px 13px;cursor:pointer}.biobel-foto-editor .primary{background:#27d7a0;color:#06251b}.biobel-foto-editor .secondary{background:#20334b;color:#dce5f2}.biobel-foto-editor .danger{background:#7f1d1d;color:#fff}.biobel-foto-editor .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}.biobel-foto-editor input[type=range]{width:100%;accent-color:#27d7a0}.biobel-foto-editor .file-label{display:inline-flex;align-items:center;gap:7px;background:#20334b;color:#dce5f2}.biobel-foto-editor button:disabled{opacity:.55;cursor:wait}body.light-mode .biobel-foto-editor{background:#f8fafc;color:#172033;border-color:#d7e1ec}body.light-mode .biobel-foto-editor p{color:#52647b}';
+  s.textContent='.biobel-foto-editor-backdrop{position:fixed;inset:0;z-index:12000;background:rgba(2,8,18,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}.biobel-foto-editor{width:min(100%,430px);max-height:94vh;overflow:auto;background:#0d1b2e;color:#dce5f2;border:1px solid #29405b;border-radius:18px;padding:17px;box-shadow:0 24px 80px rgba(0,0,0,.5);font:14px system-ui}.biobel-foto-editor h2{font-size:18px;margin:0 0 5px}.biobel-foto-editor p{font-size:12px;color:#9aacc2;line-height:1.5;margin:0 0 12px}.biobel-foto-editor canvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:1;margin:12px auto;border-radius:50%;background:#17283d;touch-action:none}.biobel-foto-editor .current-photo-preview{display:block;width:88px;height:88px;object-fit:cover;border-radius:50%;margin:10px auto;border:2px solid #49627d}.biobel-foto-editor button,.biobel-foto-editor label{font:800 12px system-ui;border:0;border-radius:9px;padding:10px 13px;cursor:pointer}.biobel-foto-editor .primary{background:#27d7a0;color:#06251b}.biobel-foto-editor .secondary{background:#20334b;color:#dce5f2}.biobel-foto-editor .danger{background:#7f1d1d;color:#fff}.biobel-foto-editor .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}.biobel-foto-editor input[type=range]{width:100%;accent-color:#27d7a0}.biobel-foto-editor .file-label{display:inline-flex;align-items:center;gap:7px;background:#20334b;color:#dce5f2}.biobel-foto-editor button:disabled{opacity:.55;cursor:wait}body.light-mode .biobel-foto-editor{background:#f8fafc;color:#172033;border-color:#d7e1ec}body.light-mode .biobel-foto-editor p{color:#52647b}';
   document.head.appendChild(s);
  }
  function abrirEditor(nome){
   if(editorAberto)return;editorAberto=true;adicionarEstilos();
   var overlay=document.createElement('div');overlay.className='biobel-foto-editor-backdrop';overlay.id='biobelFotoEditorOverlay';
-  overlay.innerHTML='<section class="biobel-foto-editor" role="dialog" aria-modal="true" aria-labelledby="biobelFotoEditorTitulo"><h2 id="biobelFotoEditorTitulo">📸 Foto de '+esc(nome)+'</h2><p>Escolha uma imagem, ajuste o enquadramento e salve. A nova foto aparecerá para toda a equipe.</p><label class="file-label" for="biobelFotoEditorArquivo">🖼️ Escolher imagem</label><input id="biobelFotoEditorArquivo" type="file" accept="image/*" hidden><canvas id="biobelFotoEditorCanvas" width="320" height="320" aria-label="Prévia quadrada da foto"></canvas><label for="biobelFotoEditorZoom" style="display:block;padding:0;background:transparent;color:inherit;">Zoom</label><input id="biobelFotoEditorZoom" type="range" min="1" max="3" step=".01" value="1"><p id="biobelFotoEditorAjuda">Arraste a imagem para ajustar. O recorte será quadrado.</p><div class="actions"><button type="button" class="secondary" id="biobelFotoEditorCancelar">Cancelar</button><button type="button" class="danger" id="biobelFotoEditorRemover">Remover foto</button><button type="button" class="primary" id="biobelFotoEditorSalvar" disabled>Salvar foto</button></div></section>';
+  overlay.innerHTML='<section class="biobel-foto-editor" role="dialog" aria-modal="true" aria-labelledby="biobelFotoEditorTitulo"><h2 id="biobelFotoEditorTitulo">📸 Foto de '+esc(nome)+'</h2><p>Escolha uma imagem, ajuste o enquadramento e salve. A nova foto aparecerá para toda a equipe.</p><label class="file-label" for="biobelFotoEditorArquivo">🖼️ Escolher imagem</label><input id="biobelFotoEditorArquivo" type="file" accept="image/*" hidden><img id="biobelFotoEditorFotoAtual" class="current-photo-preview" alt="Foto atual da vendedora" hidden><canvas id="biobelFotoEditorCanvas" width="320" height="320" aria-label="Prévia quadrada da foto"></canvas><label for="biobelFotoEditorZoom" style="display:block;padding:0;background:transparent;color:inherit;">Zoom</label><input id="biobelFotoEditorZoom" type="range" min="1" max="3" step=".01" value="1"><p id="biobelFotoEditorAjuda">Arraste a imagem para ajustar. O recorte será quadrado.</p><div class="actions"><button type="button" class="secondary" id="biobelFotoEditorCancelar">Cancelar</button><button type="button" class="danger" id="biobelFotoEditorRemover">Remover foto</button><button type="button" class="primary" id="biobelFotoEditorSalvar" disabled>Salvar foto</button></div></section>';
   document.body.appendChild(overlay);
   var canvas=$('biobelFotoEditorCanvas'),ctx=canvas.getContext('2d'),input=$('biobelFotoEditorArquivo'),zoom=$('biobelFotoEditorZoom'),save=$('biobelFotoEditorSalvar'),remove=$('biobelFotoEditorRemover'),help=$('biobelFotoEditorAjuda');
   var img=null,scale=1,dx=0,dy=0,drag=null,originalUrl='';
+  var fotoAtualPreview=$('biobelFotoEditorFotoAtual');
   function onKey(e){if(e.key==='Escape'&&editorAberto)fechar()}
   remove.style.display=foto(nome)?'inline-flex':'none';
   function fechar(){document.removeEventListener('keydown',onKey);if(originalUrl)URL.revokeObjectURL(originalUrl);overlay.remove();editorAberto=false}
@@ -141,17 +142,17 @@
   }
   var fotoAtual=foto(nome);
   if(fotoAtual){
-   help.textContent='Carregando a foto atual…';
-   var atualImg=new Image();
-   atualImg.onload=function(){img=atualImg;scale=1;zoom.value='1';var base=Math.max(320/img.width,320/img.height);dx=(320-img.width*base)/2;dy=(320-img.height*base)/2;save.disabled=false;help.textContent='Foto atual carregada. Você pode ajustar ou escolher outra imagem.';desenhar()};
-   atualImg.onerror=function(){help.textContent='A foto atual não abriu. Escolha uma nova imagem para substituir.'};
-   atualImg.src=bust(fotoAtual);
+   help.textContent='Foto atual exibida separadamente. Escolha uma nova imagem para substituir.';
+   fotoAtualPreview.crossOrigin='anonymous';
+   fotoAtualPreview.onload=function(){fotoAtualPreview.hidden=false};
+   fotoAtualPreview.onerror=function(){fotoAtualPreview.hidden=true;help.textContent='A foto atual não abriu, mas você pode escolher uma nova imagem para substituir.'};
+   fotoAtualPreview.src=bust(fotoAtual);
   }
   input.addEventListener('change',function(){
    var file=input.files&&input.files[0];if(!file)return;
    if(!/^image\//.test(file.type)||file.size>15*1024*1024){help.textContent='Escolha uma imagem válida de até 15 MB.';input.value='';return}
    if(originalUrl)URL.revokeObjectURL(originalUrl);originalUrl=URL.createObjectURL(file);
-   var next=new Image();next.onload=function(){img=next;scale=1;zoom.value='1';var base=Math.max(320/img.width,320/img.height);dx=(320-img.width*base)/2;dy=(320-img.height*base)/2;save.disabled=false;help.textContent='Arraste a imagem para ajustar o recorte. Use o controle para aproximar.';desenhar()};
+   var next=new Image();next.onload=function(){canvas.width=320;canvas.height=320;ctx=canvas.getContext('2d');img=next;scale=1;zoom.value='1';var base=Math.max(320/img.width,320/img.height);dx=(320-img.width*base)/2;dy=(320-img.height*base)/2;save.disabled=false;help.textContent='Arraste a imagem para ajustar o recorte. Use o controle para aproximar.';desenhar()};
    next.onerror=function(){help.textContent='Não foi possível abrir esta imagem.'};next.src=originalUrl;
   });
   zoom.addEventListener('input',function(){if(!img)return;var old=scale;scale=Number(zoom.value)||1;var ratio=scale/old;dx=160-(160-dx)*ratio;dy=160-(160-dy)*ratio;desenhar()});
