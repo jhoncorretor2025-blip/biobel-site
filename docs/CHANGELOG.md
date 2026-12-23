@@ -1,3 +1,8 @@
+## v12.36
+- Corrigido o editor de fotos: a foto atual do Drive é exibida em um elemento `<img>` separado e não é desenhada no canvas de exportação.
+- A prévia da foto atual usa `crossOrigin='anonymous'`; ao selecionar uma imagem local, o canvas é recriado (320×320) antes do desenho.
+- Preservado o fluxo v12.35 de confirmação por `arquivoId`/`atualizadoEm`, polling de até 60 segundos, cache protegido e diagnóstico.
+
 ## v12.35
 - Corrigida a confirmação do salvamento/remoção de fotos pelo JSON cru da ponte, comparando `arquivoId` e `atualizadoEm` sem depender do carregamento da imagem.
 - Polling de confirmação a cada 2 segundos por até 60 segundos, com status no editor e erros específicos.
